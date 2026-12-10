@@ -119,6 +119,24 @@ impl Http {
         .await
     }
 
+    /// POST to `/account/login` with the language header the web client sends; returns the `data` value.
+    pub(crate) async fn post_login(&self, body: &Value) -> Result<Value> {
+        let path = "/account/login";
+        let url = self
+            .base
+            .join("account/login")
+            .map_err(|e| Error::InvalidInput(e.to_string()))?;
+        let req = self
+            .client
+            .post(url)
+            .header(
+                "YFHeader",
+                serde_json::json!({"language": "en-US"}).to_string(),
+            )
+            .json(body);
+        decode(path, req.send().await?).await
+    }
+
     /// POST a JSON body and decode `data` from the envelope.
     pub async fn post_json<T: DeserializeOwned>(
         &self,

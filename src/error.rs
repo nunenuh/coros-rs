@@ -32,6 +32,9 @@ pub enum Error {
     /// Result 1030: account or password does not match.
     #[error("bad credentials (1030)")]
     BadCredentials,
+    /// The account has two-factor login on; a code is needed to finish.
+    #[error("two-factor login required")]
+    TwoFactorRequired,
     /// The reply was not the expected shape.
     #[error("could not decode reply from {path}: {source}")]
     Decode {

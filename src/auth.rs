@@ -18,22 +18,67 @@ struct LoginData {
     user_id: String,
 }
 
+/// How the password is sent to `/account/login`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
+pub enum LoginMethod {
+    /// `p1` = bcrypt of the MD5 hex digest, `p2` = its salt. What the production web client sends.
+    #[default]
+    Bcrypt,
+    /// `pwd` = MD5 hex digest. The older form; opt-in only.
+    Md5,
+}
+
 impl Http {
-    /// Log in with email and password (`POST /account/login`).
+    /// Log in with the default method ([`LoginMethod::Bcrypt`]).
     pub async fn login(&self, email: &str, password: &str) -> Result<Session> {
+        self.login_with(email, password, LoginMethod::default())
+            .await
+    }
+
+    /// Log in with email and password (`POST /account/login`) using a chosen method.
+    ///
+    /// A reply that asks for a two-factor code is [`Error::TwoFactorRequired`].
+    pub async fn login_with(
+        &self,
+        email: &str,
+        password: &str,
+        method: LoginMethod,
+    ) -> Result<Session> {
         if email.is_empty() || password.is_empty() {
             return Err(Error::InvalidInput(
                 "email and password are required".into(),
             ));
         }
-        let body = serde_json::json!({
-            "account": email,
-            "accountType": 2,
-            "pwd": md5_hex(password),
-        });
-        let d: LoginData = self.post_json("/account/login", &body, None).await?;
+        let digest = md5_hex(password);
+        let mut body = serde_json::json!({"account": email, "accountType": 2});
+        match method {
+            LoginMethod::Md5 => body["pwd"] = serde_json::json!(digest),
+            LoginMethod::Bcrypt => {
+                let (p1, p2) = login_secret(&digest)?;
+                body["p1"] = serde_json::json!(p1);
+                body["p2"] = serde_json::json!(p2);
+            }
+        }
+        let data = self.post_login(&body).await?;
+        if data.get("accessToken").is_none() && data.get("loginTicket").is_some() {
+            return Err(Error::TwoFactorRequired);
+        }
+        let d: LoginData = serde_json::from_value(data).map_err(|source| Error::Decode {
+            path: "/account/login".into(),
+            source,
+        })?;
         Ok(Session::new(d.access_token, d.user_id))
     }
+}
+
+/// `p1` = bcrypt (cost 10) of the MD5 hex digest with a fresh salt; `p2` = that salt as `$2b$10$<22 chars>`.
+fn login_secret(md5_hex: &str) -> Result<(String, String)> {
+    let parts =
+        bcrypt::hash_with_result(md5_hex, 10).map_err(|e| Error::InvalidInput(e.to_string()))?;
+    let p1 = parts.format_for_version(bcrypt::Version::TwoB);
+    let p2 = format!("$2b$10${}", parts.get_salt());
+    Ok((p1, p2))
 }
 
 #[cfg(test)]

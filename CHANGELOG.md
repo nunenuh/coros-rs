@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Login now sends bcrypt `p1`/`p2` by default (what the production web client sends); `LoginMethod::Md5` is opt-in; no automatic fallback. A two-factor reply is `Error::TwoFactorRequired`.
 - Fix: `CorosBuilder` Debug no longer prints the password.
 - `create_plan` and `delete_plan` (writes; fake server only).
 - `delete_activity` (permanent; single id only).

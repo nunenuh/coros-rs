@@ -18,6 +18,7 @@ pub(crate) use activity::MAX_PAGES;
 pub use activity::{
     ActivityDetail, ActivityQuery, ActivitySummary, FileType, Lap, Page, MAX_FIT_BYTES,
 };
+pub use auth::LoginMethod;
 pub use client::{Coros, CorosBuilder};
 pub use error::{Error, Result};
 pub use health::{Analyse, Dashboard, DayMetrics, Hrv, RacePrediction, MAX_RANGE_DAYS};

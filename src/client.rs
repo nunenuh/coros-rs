@@ -14,6 +14,7 @@ pub struct Coros {
 struct Inner {
     http: Http,
     creds: Option<(String, String)>,
+    method: crate::LoginMethod,
     session: Mutex<Option<Session>>,
 }
 
@@ -25,6 +26,7 @@ pub struct CorosBuilder {
     user_agent: String,
     session: Option<Session>,
     creds: Option<(String, String)>,
+    method: crate::LoginMethod,
 }
 
 impl std::fmt::Debug for CorosBuilder {
@@ -71,6 +73,11 @@ impl CorosBuilder {
         self.creds = Some((email.into(), password.into()));
         self
     }
+    /// Choose how the password is sent (default: bcrypt `p1`/`p2`). There is no automatic fallback.
+    pub fn login_method(mut self, m: crate::LoginMethod) -> Self {
+        self.method = m;
+        self
+    }
     /// Build without any network call.
     pub fn build(self) -> Result<Coros> {
         let client = reqwest::Client::builder()
@@ -78,7 +85,12 @@ impl CorosBuilder {
             .user_agent(self.user_agent)
             .build()?;
         let http = Http::with_client(self.region.base_url(), client);
-        Ok(Coros::from_parts(http, self.creds, self.session))
+        Ok(Coros::from_parts_with(
+            http,
+            self.creds,
+            self.session,
+            self.method,
+        ))
     }
     /// Log in now and return a ready client.
     pub async fn login(self, email: &str, password: &str) -> Result<Coros> {
@@ -97,6 +109,7 @@ impl Coros {
             user_agent: concat!("coros-rs/", env!("CARGO_PKG_VERSION")).into(),
             session: None,
             creds: None,
+            method: crate::LoginMethod::default(),
         }
     }
 
@@ -106,10 +119,20 @@ impl Coros {
         creds: Option<(String, String)>,
         session: Option<Session>,
     ) -> Self {
+        Self::from_parts_with(http, creds, session, crate::LoginMethod::default())
+    }
+
+    pub(crate) fn from_parts_with(
+        http: Http,
+        creds: Option<(String, String)>,
+        session: Option<Session>,
+        method: crate::LoginMethod,
+    ) -> Self {
         Self {
             inner: Arc::new(Inner {
                 http,
                 creds,
+                method,
                 session: Mutex::new(session),
             }),
         }
@@ -198,7 +221,11 @@ impl Coros {
 
     async fn relogin(&self) -> Result<()> {
         let (email, password) = self.inner.creds.as_ref().expect("checked by callers");
-        let s = self.inner.http.login(email, password).await?;
+        let s = self
+            .inner
+            .http
+            .login_with(email, password, self.inner.method)
+            .await?;
         *self.inner.session.lock().unwrap() = Some(s);
         Ok(())
     }
