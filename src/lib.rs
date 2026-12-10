@@ -8,6 +8,7 @@ mod http;
 mod profile;
 mod region;
 mod session;
+mod sport;
 
 pub use client::{Coros, CorosBuilder};
 pub use error::{Error, Result};
@@ -16,3 +17,4 @@ pub use http::Http;
 pub use profile::Profile;
 pub use region::Region;
 pub use session::Session;
+pub use sport::SportType;
