@@ -18,3 +18,4 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | `POST /training/plan/query`, `/training/plan/detail` (few sources; lower confidence) | research |
 | `GET /training/schedule/query`, `POST /training/exercise/query` | research |
 | `POST /training/program/calculate`, `add`, `update`, `delete` (WRITE; step-type codes guessed) | research, untested on a real account |
+| `POST /training/schedule/update` (WRITE; status 3 = remove) | research, untested on a real account |
