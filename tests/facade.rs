@@ -126,3 +126,16 @@ fn default_timeout_is_30_seconds() {
     let d = format!("{:?}", Coros::builder());
     assert!(d.contains("timeout: 30s"), "{d}");
 }
+
+#[test]
+fn builder_debug_never_shows_the_password() {
+    let d = format!(
+        "{:?}",
+        Coros::builder()
+            .credentials("a@b.c", "hunter2-plain")
+            .session(Session::new("SECRET-TOKEN", "u"))
+    );
+    assert!(!d.contains("hunter2-plain"), "{d}");
+    assert!(!d.contains("SECRET-TOKEN"), "{d}");
+    assert!(d.contains("timeout: 30s") && d.contains("coros-rs/"), "{d}");
+}

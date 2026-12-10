@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fix: `CorosBuilder` Debug no longer prints the password.
 - `create_plan` and `delete_plan` (writes; fake server only).
 - `delete_activity` (permanent; single id only).
 - `upload_fit` and `upload_fit_file` (write; FIT header and 25 MB checks).
