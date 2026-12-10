@@ -24,6 +24,11 @@ impl Http {
         }
     }
 
+    /// Build with a preconfigured reqwest client (timeouts, user agent).
+    pub fn with_client(base: Url, client: reqwest::Client) -> Self {
+        Self { client, base }
+    }
+
     /// GET a path and decode `data` from the envelope.
     pub async fn get_json<T: DeserializeOwned>(
         &self,

@@ -8,7 +8,7 @@ mod http;
 mod region;
 mod session;
 
-pub use client::Coros;
+pub use client::{Coros, CorosBuilder};
 pub use error::{Error, Result};
 #[doc(hidden)]
 pub use http::Http;
