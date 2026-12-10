@@ -1,3 +1,9 @@
 //! Unofficial Rust client for COROS Training Hub. Not affiliated with COROS.
-//!
-//! Nothing is implemented yet; see the README for the plan.
+#![warn(missing_docs)]
+
+mod error;
+mod http;
+
+pub use error::{Error, Result};
+#[doc(hidden)]
+pub use http::Http;
