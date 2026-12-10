@@ -2,11 +2,13 @@
 #![warn(missing_docs)]
 
 mod auth;
+mod client;
 mod error;
 mod http;
 mod region;
 mod session;
 
+pub use client::Coros;
 pub use error::{Error, Result};
 #[doc(hidden)]
 pub use http::Http;
