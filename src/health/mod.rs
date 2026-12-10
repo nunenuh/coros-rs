@@ -1,8 +1,10 @@
 //! Health and fitness numbers COROS computes.
 
+mod analyse;
 mod daily;
 mod dashboard;
 
+pub use analyse::Analyse;
 pub use daily::{DayMetrics, MAX_RANGE_DAYS};
 pub use dashboard::{Dashboard, Hrv, RacePrediction};
 
