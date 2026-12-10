@@ -3,7 +3,9 @@
 
 mod error;
 mod http;
+mod region;
 
 pub use error::{Error, Result};
 #[doc(hidden)]
 pub use http::Http;
+pub use region::Region;
