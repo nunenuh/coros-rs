@@ -34,11 +34,11 @@ impl Coros {
     /// Upload a FIT file from disk.
     pub async fn upload_fit_file(&self, path: impl AsRef<Path>) -> Result<Value> {
         let path = path.as_ref();
-        let bytes = std::fs::read(path)?;
         let name = path
             .file_name()
             .and_then(|n| n.to_str())
-            .unwrap_or("activity.fit");
+            .ok_or_else(|| Error::InvalidInput("path has no usable file name".into()))?;
+        let bytes = std::fs::read(path)?;
         self.upload_fit(name, bytes).await
     }
 }
