@@ -44,6 +44,26 @@ impl Http {
         decode(path, authed(req, auth).send().await?).await
     }
 
+    /// POST with query parameters and an empty body.
+    pub async fn post_query<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        query: &[(&str, String)],
+        auth: Option<&crate::Session>,
+    ) -> Result<T> {
+        let url = self
+            .base
+            .join(path.trim_start_matches('/'))
+            .map_err(|e| Error::InvalidInput(e.to_string()))?;
+        decode(
+            path,
+            authed(self.client.post(url).query(query), auth)
+                .send()
+                .await?,
+        )
+        .await
+    }
+
     /// POST a JSON body and decode `data` from the envelope.
     pub async fn post_json<T: DeserializeOwned>(
         &self,

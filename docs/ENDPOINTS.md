@@ -9,3 +9,4 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | `GET /account/query` (profile) | research |
 | sport codes 100-104,200,201,300,301,402,10000 | research |
 | `GET /activity/query` | research |
+| `POST /activity/detail/query` (query params labelId, sportType, userId; GET vs POST unconfirmed) | research |
