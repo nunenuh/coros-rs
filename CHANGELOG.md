@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `Coros::dashboard` (HRV, RHR, LTHR, race predictions; shapes unconfirmed).
 - `Coros::export_url`, `download`, `download_to` and `FileType`.
 - `Coros::activity` (detail with laps and raw reply).
 - `Coros::activities` and `activities_page` with filters and paging; `ActivitySummary`.
