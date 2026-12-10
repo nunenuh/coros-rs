@@ -29,17 +29,44 @@ impl Http {
         &self,
         path: &str,
         query: &[(&str, String)],
-        token: Option<&str>,
+        auth: Option<&crate::Session>,
     ) -> Result<T> {
         let url = self
             .base
             .join(path.trim_start_matches('/'))
             .map_err(|e| Error::InvalidInput(e.to_string()))?;
-        let mut req = self.client.get(url).query(query);
-        if let Some(t) = token {
-            req = req.header("accessToken", t);
-        }
-        decode(path, req.send().await?).await
+        let req = self.client.get(url).query(query);
+        decode(path, authed(req, auth).send().await?).await
+    }
+
+    /// POST a JSON body and decode `data` from the envelope.
+    pub async fn post_json<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        body: &Value,
+        auth: Option<&crate::Session>,
+    ) -> Result<T> {
+        let url = self
+            .base
+            .join(path.trim_start_matches('/'))
+            .map_err(|e| Error::InvalidInput(e.to_string()))?;
+        decode(
+            path,
+            authed(self.client.post(url).json(body), auth)
+                .send()
+                .await?,
+        )
+        .await
+    }
+}
+
+fn authed(req: reqwest::RequestBuilder, auth: Option<&crate::Session>) -> reqwest::RequestBuilder {
+    match auth {
+        Some(a) => req.header("accessToken", a.access_token()).header(
+            "yfheader",
+            serde_json::json!({"userId": a.user_id()}).to_string(),
+        ),
+        None => req,
     }
 }
 
