@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `create_workout`, `update_workout`, `delete_workout` (writes; tested on a fake server only).
 - `Coros::schedule` and `exercises` (reads only; ids kept for later edits).
 - `Coros::plans` and `plan` (reads only; shapes unconfirmed).
 - `Coros::workouts` and `workout` (reads only; shapes unconfirmed).

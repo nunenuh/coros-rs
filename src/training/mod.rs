@@ -3,10 +3,12 @@
 mod plan;
 mod schedule;
 mod workout;
+mod workout_write;
 
 pub use plan::{Plan, PlanDay, PlanSummary};
 pub use schedule::{Exercise, ScheduledItem};
 pub use workout::{Step, Workout, WorkoutSummary};
+pub use workout_write::{DraftStep, StepEnd, StepKind, WorkoutDraft};
 
 use crate::{Coros, Error, Result, SportType};
 use serde_json::Value;
