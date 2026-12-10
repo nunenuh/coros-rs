@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Docs: README status table; every method is research only.
+
 - `experimental` feature: two-factor login (`begin_login`, `PendingLogin::send_code`, `verify`).
 - Login now sends bcrypt `p1`/`p2` by default (what the production web client sends); `LoginMethod::Md5` is opt-in; no automatic fallback. A two-factor reply is `Error::TwoFactorRequired`.
 - Fix: `CorosBuilder` Debug no longer prints the password.
