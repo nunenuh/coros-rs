@@ -12,7 +12,7 @@ mod region;
 mod session;
 mod sport;
 
-pub use activity::{ActivityDetail, ActivityQuery, ActivitySummary, Lap, Page};
+pub use activity::{ActivityDetail, ActivityQuery, ActivitySummary, FileType, Lap, Page};
 pub use client::{Coros, CorosBuilder};
 pub use error::{Error, Result};
 #[doc(hidden)]

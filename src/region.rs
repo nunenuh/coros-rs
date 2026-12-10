@@ -40,8 +40,7 @@ impl FromStr for Region {
             _ => {}
         }
         if let Ok(u) = Url::parse(s) {
-            let local = matches!(u.host_str(), Some("localhost" | "127.0.0.1"));
-            if u.scheme() == "https" || (u.scheme() == "http" && local) {
+            if url_allowed(&u) {
                 return Ok(Region::Custom(u));
             }
         }
@@ -49,4 +48,10 @@ impl FromStr for Region {
             "unknown region {s:?}; use us, eu, cn or an https URL"
         ))
     }
+}
+
+/// https always; plain http only for localhost (tests).
+pub(crate) fn url_allowed(u: &Url) -> bool {
+    let local = matches!(u.host_str(), Some("localhost" | "127.0.0.1"));
+    u.scheme() == "https" || (u.scheme() == "http" && local)
 }
