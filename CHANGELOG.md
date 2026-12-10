@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Hardening: redirects are never followed; `build()` rejects a custom region that is not https (or localhost http).
 - Docs: README status table; every method is research only.
 
 - `experimental` feature: two-factor login (`begin_login`, `PendingLogin::send_code`, `verify`).

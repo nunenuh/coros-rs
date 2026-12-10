@@ -101,6 +101,7 @@ impl CorosBuilder {
     /// except with a [`Region::Custom`] base, which is kept as is.
     pub async fn begin_login(self, email: &str, password: &str) -> Result<LoginOutcome> {
         let client = reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
             .timeout(self.timeout)
             .user_agent(self.user_agent.clone())
             .build()?;
