@@ -2,6 +2,7 @@
 
 mod plan;
 mod schedule;
+mod schedule_write;
 mod workout;
 mod workout_write;
 
