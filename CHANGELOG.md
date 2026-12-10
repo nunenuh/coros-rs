@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Hardening: API replies are capped at `MAX_API_BYTES` (16 MB) and file downloads at `MAX_DOWNLOAD_BYTES` (512 MB); `Error::TooLarge`.
 - Hardening: ids passed to workout, plan and schedule calls must be letters, digits, `-` or `_`.
 - Hardening: redirects are never followed; `build()` rejects a custom region that is not https (or localhost http).
 - Docs: README status table; every method is research only.

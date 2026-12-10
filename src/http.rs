@@ -7,6 +7,23 @@ use url::Url;
 
 const BODY_CUT: usize = 2048;
 
+/// Largest JSON reply accepted from the API, in bytes.
+pub const MAX_API_BYTES: usize = 16 * 1024 * 1024;
+/// Largest activity file accepted by `download`, in bytes.
+pub const MAX_DOWNLOAD_BYTES: usize = 512 * 1024 * 1024;
+
+/// Read a body, stopping with `TooLarge` once it passes `limit`.
+pub(crate) async fn read_capped(mut resp: reqwest::Response, limit: usize) -> Result<Vec<u8>> {
+    let mut out = Vec::new();
+    while let Some(chunk) = resp.chunk().await? {
+        if out.len() + chunk.len() > limit {
+            return Err(Error::TooLarge { limit });
+        }
+        out.extend_from_slice(&chunk);
+    }
+    Ok(out)
+}
+
 /// Low-level client. Public only for tests; use the facade instead.
 #[doc(hidden)]
 #[derive(Clone)]
@@ -178,7 +195,7 @@ fn authed(req: reqwest::RequestBuilder, auth: Option<&crate::Session>) -> reqwes
 
 async fn decode<T: DeserializeOwned>(path: &str, resp: reqwest::Response) -> Result<T> {
     let status = resp.status();
-    let text = resp.text().await?;
+    let text = String::from_utf8_lossy(&read_capped(resp, MAX_API_BYTES).await?).into_owned();
     if !status.is_success() {
         let mut body = text;
         body.truncate(floor_boundary(&body, BODY_CUT));
