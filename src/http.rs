@@ -35,7 +35,7 @@ impl Http {
             .base
             .join(path.trim_start_matches('/'))
             .map_err(|e| Error::InvalidInput(e.to_string()))?;
-        let mut req = self.client.get(url).query(query);
+        let req = self.client.get(url).query(query);
         decode(path, authed(req, auth).send().await?).await
     }
 
