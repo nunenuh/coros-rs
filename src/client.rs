@@ -18,13 +18,28 @@ struct Inner {
 }
 
 /// Builds a [`Coros`] client.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct CorosBuilder {
     region: Region,
     timeout: Duration,
     user_agent: String,
     session: Option<Session>,
     creds: Option<(String, String)>,
+}
+
+impl std::fmt::Debug for CorosBuilder {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CorosBuilder")
+            .field("region", &self.region)
+            .field("timeout", &self.timeout)
+            .field("user_agent", &self.user_agent)
+            .field("session", &self.session)
+            .field(
+                "credentials",
+                &self.creds.as_ref().map(|(email, _)| (email, "<hidden>")),
+            )
+            .finish()
+    }
 }
 
 impl CorosBuilder {
@@ -49,6 +64,9 @@ impl CorosBuilder {
         self
     }
     /// Keep credentials for lazy login and re-login on 1019.
+    ///
+    /// The password is held in memory only, for re-login. It is never written by
+    /// [`Session::save`] and never shown by `Debug`.
     pub fn credentials(mut self, email: impl Into<String>, password: impl Into<String>) -> Self {
         self.creds = Some((email.into(), password.into()));
         self
