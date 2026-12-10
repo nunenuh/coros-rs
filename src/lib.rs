@@ -26,5 +26,6 @@ pub use region::Region;
 pub use session::Session;
 pub use sport::SportType;
 pub use training::{
-    Exercise, Plan, PlanDay, PlanSummary, ScheduledItem, Step, Workout, WorkoutSummary,
+    DraftStep, Exercise, Plan, PlanDay, PlanSummary, ScheduledItem, Step, StepEnd, StepKind,
+    Workout, WorkoutDraft, WorkoutSummary,
 };
