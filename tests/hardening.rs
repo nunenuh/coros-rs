@@ -43,3 +43,21 @@ async fn redirects_are_not_followed() {
     assert!(matches!(e, Error::Status { status: 302, .. }), "{e:?}");
     assert!(other.received_requests().await.unwrap().is_empty());
 }
+
+#[tokio::test]
+async fn oversized_api_reply_is_refused() {
+    let s = MockServer::start().await;
+    let big = "x".repeat(coros::MAX_API_BYTES + 1);
+    Mock::given(method("GET"))
+        .and(path("/account/query"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(big))
+        .mount(&s)
+        .await;
+    let c = Coros::builder()
+        .region(Region::Custom(s.uri().parse().unwrap()))
+        .session(coros::Session::new("tok", "uid"))
+        .build()
+        .unwrap();
+    let e = c.profile().await.unwrap_err();
+    assert!(matches!(e, Error::TooLarge { .. }), "{e:?}");
+}

@@ -49,6 +49,12 @@ pub enum Error {
     /// The server kept sending pages past the safety cap.
     #[error("stopped after too many pages")]
     PageLimit,
+    /// A reply was larger than the safety cap.
+    #[error("reply larger than {limit} bytes")]
+    TooLarge {
+        /// The cap that was exceeded, in bytes.
+        limit: usize,
+    },
     /// File system error.
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),

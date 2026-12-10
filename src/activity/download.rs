@@ -76,7 +76,7 @@ impl Coros {
         ft: FileType,
     ) -> Result<Vec<u8>> {
         let url = self.export_url(label_id, sport, ft).await?;
-        Ok(self.http().fetch(&url).await?.bytes().await?.to_vec())
+        crate::http::read_capped(self.http().fetch(&url).await?, crate::MAX_DOWNLOAD_BYTES).await
     }
 
     /// Stream the file to `path`; no partial file is left on error.
@@ -95,7 +95,14 @@ impl Coros {
         let tmp = std::path::PathBuf::from(tmp);
         let result: Result<()> = async {
             let mut f = std::fs::File::create(&tmp)?;
+            let mut written = 0usize;
             while let Some(chunk) = resp.chunk().await? {
+                written += chunk.len();
+                if written > crate::MAX_DOWNLOAD_BYTES {
+                    return Err(Error::TooLarge {
+                        limit: crate::MAX_DOWNLOAD_BYTES,
+                    });
+                }
                 f.write_all(&chunk)?;
             }
             f.flush()?;
