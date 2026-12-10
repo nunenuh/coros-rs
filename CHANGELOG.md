@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `SportType` table (codes from research, unconfirmed).
 - `Coros::profile()` and `examples/probe.rs` (read-only).
 - `Coros::builder()` (region, timeout, user agent, session, credentials, login).
 - `Session::save`/`load` (0600, atomic); `Coros` re-logs in once on 1019.

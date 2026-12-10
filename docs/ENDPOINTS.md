@@ -7,3 +7,4 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | envelope `{result, message, data}`; 0000/1000 ok, 1019 token, 1030 credentials | research |
 | `POST /account/login` (MD5) | research |
 | `GET /account/query` (profile) | research |
+| sport codes 100-104,200,201,300,301,402,10000 | research |
