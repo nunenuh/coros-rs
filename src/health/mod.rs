@@ -1,7 +1,9 @@
 //! Health and fitness numbers COROS computes.
 
+mod daily;
 mod dashboard;
 
+pub use daily::{DayMetrics, MAX_RANGE_DAYS};
 pub use dashboard::{Dashboard, Hrv, RacePrediction};
 
 /// A JSON value as a number: numbers and numeric strings.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `Coros::daily_metrics` (ranges over 168 days are split).
 - `Coros::dashboard` (HRV, RHR, LTHR, race predictions; shapes unconfirmed).
 - `Coros::export_url`, `download`, `download_to` and `FileType`.
 - `Coros::activity` (detail with laps and raw reply).
