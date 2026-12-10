@@ -12,7 +12,9 @@ mod profile;
 mod region;
 mod session;
 mod sport;
+mod training;
 
+pub(crate) use activity::MAX_PAGES;
 pub use activity::{ActivityDetail, ActivityQuery, ActivitySummary, FileType, Lap, Page};
 pub use client::{Coros, CorosBuilder};
 pub use error::{Error, Result};
@@ -23,3 +25,4 @@ pub use profile::Profile;
 pub use region::Region;
 pub use session::Session;
 pub use sport::SportType;
+pub use training::{Step, Workout, WorkoutSummary};

@@ -1,0 +1,141 @@
+use coros::{Coros, Error, Region, Session, SportType, Step};
+use serde_json::{json, Value};
+use wiremock::matchers::{body_partial_json, method, path};
+use wiremock::{Mock, MockServer, ResponseTemplate};
+
+fn client(s: &MockServer) -> Coros {
+    Coros::builder()
+        .region(Region::Custom(s.uri().parse().unwrap()))
+        .session(Session::new("t", "u"))
+        .build()
+        .unwrap()
+}
+
+fn reply(data: Value) -> ResponseTemplate {
+    ResponseTemplate::new(200).set_body_json(json!({"result":"0000","data":data}))
+}
+
+fn prog(i: u64) -> Value {
+    json!({"id": i.to_string(), "name": format!("w{i}"), "sportType": 100})
+}
+
+#[tokio::test]
+async fn list_follows_pages_in_order() {
+    let s = MockServer::start().await;
+    for (page, lo, hi) in [(1u64, 0u64, 100u64), (2, 100, 150)] {
+        let items: Vec<Value> = (lo..hi).map(prog).collect();
+        Mock::given(method("POST"))
+            .and(path("/training/program/query"))
+            .and(body_partial_json(json!({"pageNumber": page})))
+            .respond_with(reply(json!({"dataList": items})))
+            .mount(&s)
+            .await;
+    }
+    let all = client(&s).workouts().await.unwrap();
+    assert_eq!(all.len(), 150);
+    assert_eq!(all[0].id, "0");
+    assert_eq!(all[149].name.as_deref(), Some("w149"));
+    assert_eq!(all[0].sport, SportType::Run);
+    assert_eq!(s.received_requests().await.unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn list_accepts_a_bare_array() {
+    let s = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(reply(json!([prog(1), prog(2)])))
+        .mount(&s)
+        .await;
+    assert_eq!(client(&s).workouts().await.unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn list_empty_is_one_request() {
+    let s = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(reply(json!({"dataList": []})))
+        .mount(&s)
+        .await;
+    assert!(client(&s).workouts().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn detail_orders_steps_and_keeps_unknown_as_other() {
+    let s = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/training/program/detail"))
+        .and(body_partial_json(json!({"id": "42"})))
+        .respond_with(reply(json!({
+            "id": 42, "name": "10x400", "sportType": 100,
+            "exercises": [
+                {"sortNo": 3, "name": "cooldown", "exerciseType": 3, "targetType": 2, "targetValue": 600},
+                {"sortNo": 1, "name": "warmup", "exerciseType": 1, "duration": 900},
+                {"sortNo": 2, "name": "interval", "exerciseType": 2, "distance": 400},
+                "weird"
+            ]
+        })))
+        .expect(1)
+        .mount(&s)
+        .await;
+    let w = client(&s).workout("42").await.unwrap();
+    assert_eq!(w.id, "42");
+    assert_eq!(w.name.as_deref(), Some("10x400"));
+    assert_eq!(w.steps.len(), 4);
+    let names: Vec<_> = w
+        .steps
+        .iter()
+        .map(|st| match st {
+            Step::Typed { name, .. } => name.clone().unwrap(),
+            Step::Other(_) => "?".to_string(),
+        })
+        .collect();
+    assert_eq!(names, ["warmup", "interval", "cooldown", "?"]);
+    match &w.steps[0] {
+        Step::Typed {
+            kind, duration_s, ..
+        } => {
+            assert_eq!(*kind, Some(1));
+            assert_eq!(*duration_s, Some(900.0));
+        }
+        o => panic!("{o:?}"),
+    }
+    match &w.steps[1] {
+        Step::Typed { distance_m, .. } => assert_eq!(*distance_m, Some(400.0)),
+        o => panic!("{o:?}"),
+    }
+    assert_eq!(w.steps[3], Step::Other(json!("weird")));
+}
+
+#[tokio::test]
+async fn detail_without_exercises_has_no_steps() {
+    let s = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(reply(json!({"id": 1})))
+        .mount(&s)
+        .await;
+    assert!(client(&s).workout("1").await.unwrap().steps.is_empty());
+}
+
+#[tokio::test]
+async fn empty_id_makes_no_request() {
+    let s = MockServer::start().await;
+    assert!(matches!(
+        client(&s).workout("").await.unwrap_err(),
+        Error::InvalidInput(_)
+    ));
+    assert!(s.received_requests().await.unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn token_invalid_is_reported() {
+    let s = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"result":"1019"})))
+        .mount(&s)
+        .await;
+    assert!(matches!(
+        client(&s).workouts().await.unwrap_err(),
+        Error::TokenInvalid
+    ));
+}

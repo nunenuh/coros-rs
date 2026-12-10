@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `Coros::workouts` and `workout` (reads only; shapes unconfirmed).
 - `Coros::analyse` (VO2max, LTHR, stamina, load ratio; shapes unconfirmed).
 - `Coros::daily_metrics` (ranges over 168 days are split).
 - `Coros::dashboard` (HRV, RHR, LTHR, race predictions; shapes unconfirmed).

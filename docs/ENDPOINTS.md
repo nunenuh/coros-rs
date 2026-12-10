@@ -14,3 +14,4 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | `GET /dashboard/query` (field locations are guesses) | research |
 | `GET /analyse/dayDetail/query` (168-day chunk size is a safe guess) | research |
 | `GET /analyse/query` (field locations are guesses) | research |
+| `POST /training/program/query`, `/training/program/detail` | research |
