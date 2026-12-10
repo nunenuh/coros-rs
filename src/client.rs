@@ -11,6 +11,14 @@ pub struct Coros {
     inner: Arc<Inner>,
 }
 
+impl std::fmt::Debug for Coros {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Coros")
+            .field("session", &self.session())
+            .finish_non_exhaustive()
+    }
+}
+
 struct Inner {
     http: Http,
     creds: Option<(String, String)>,
@@ -21,12 +29,12 @@ struct Inner {
 /// Builds a [`Coros`] client.
 #[derive(Clone)]
 pub struct CorosBuilder {
-    region: Region,
-    timeout: Duration,
-    user_agent: String,
-    session: Option<Session>,
-    creds: Option<(String, String)>,
-    method: crate::LoginMethod,
+    pub(crate) region: Region,
+    pub(crate) timeout: Duration,
+    pub(crate) user_agent: String,
+    pub(crate) session: Option<Session>,
+    pub(crate) creds: Option<(String, String)>,
+    pub(crate) method: crate::LoginMethod,
 }
 
 impl std::fmt::Debug for CorosBuilder {

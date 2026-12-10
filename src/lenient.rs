@@ -36,3 +36,15 @@ pub(crate) fn id_string<'de, D: Deserializer<'de>>(d: D) -> std::result::Result<
         _ => Err(serde::de::Error::custom("id must be a string or number")),
     }
 }
+
+/// Like [`id_string`], but missing or invalid becomes `None`.
+#[cfg(feature = "experimental")]
+pub(crate) fn id_string_opt<'de, D: Deserializer<'de>>(
+    d: D,
+) -> std::result::Result<Option<String>, D::Error> {
+    Ok(match Value::deserialize(d)? {
+        Value::String(s) => Some(s),
+        Value::Number(n) => Some(n.to_string()),
+        _ => None,
+    })
+}

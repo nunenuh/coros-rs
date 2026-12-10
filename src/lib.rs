@@ -5,6 +5,8 @@ mod activity;
 mod auth;
 mod client;
 mod error;
+#[cfg(feature = "experimental")]
+mod experimental;
 mod health;
 mod http;
 mod lenient;
@@ -12,7 +14,7 @@ mod profile;
 mod region;
 mod session;
 mod sport;
-mod training;
+pub(crate) mod training;
 
 pub(crate) use activity::MAX_PAGES;
 pub use activity::{
@@ -32,3 +34,6 @@ pub use training::{
     DraftStep, Exercise, Plan, PlanDay, PlanDraft, PlanDraftDay, PlanSummary, ScheduledItem, Step,
     StepEnd, StepKind, Workout, WorkoutDraft, WorkoutSummary,
 };
+
+#[cfg(feature = "experimental")]
+pub use experimental::{LoginOutcome, PendingLogin};

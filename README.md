@@ -24,3 +24,9 @@ cargo run --example probe
 ```
 
 It logs in and calls a few read endpoints, printing only status, counts and key names, never your values.
+
+## Experimental: two-factor login
+
+With `features = ["experimental"]`, `Coros::builder().begin_login(email, password)` can stop at a two-factor
+challenge: call `send_code()` then `verify("123456")`. The flow comes from a single source and has never been
+run against a real account.
