@@ -1,0 +1,13 @@
+[package]
+name = "coros"
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.88"
+description = "Unofficial Rust client for COROS Training Hub (not affiliated with COROS)"
+license = "MIT"
+repository = "https://github.com/nunenuh/coros-rs"
+readme = "README.md"
+keywords = ["coros", "fitness", "running", "training"]
+categories = ["api-bindings"]
+
+[dependencies]
