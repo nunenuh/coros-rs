@@ -6,4 +6,4 @@ mod list;
 
 pub use detail::{ActivityDetail, Lap};
 pub use download::FileType;
-pub use list::{ActivityQuery, ActivitySummary, Page};
+pub use list::{ActivityQuery, ActivitySummary, Page, MAX_PAGES};
