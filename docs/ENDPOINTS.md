@@ -12,3 +12,4 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | `POST /activity/detail/query` (query params labelId, sportType, userId; GET vs POST unconfirmed) | research |
 | `POST /activity/detail/download` then GET fileUrl (no token) | research |
 | `GET /dashboard/query` (field locations are guesses) | research |
+| `GET /analyse/dayDetail/query` (168-day chunk size is a safe guess) | research |
