@@ -1,5 +1,6 @@
 //! Activities: list, detail, download.
 
+mod delete;
 mod detail;
 mod download;
 mod list;

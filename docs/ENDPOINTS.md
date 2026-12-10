@@ -20,3 +20,4 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | `POST /training/program/calculate`, `add`, `update`, `delete` (WRITE; step-type codes guessed) | research, untested on a real account |
 | `POST /training/schedule/update` (WRITE; status 3 = remove) | research, untested on a real account |
 | `POST /activity/fit/import` (WRITE; multipart; direct vs staged flow unconfirmed) | research, untested on a real account |
+| `POST /activity/delete` (WRITE; permanent; labelId in query is a guess) | research, untested on a real account |
