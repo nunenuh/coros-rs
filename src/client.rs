@@ -1,8 +1,9 @@
 //! The client type.
 
-use crate::{Error, Http, Result, Session};
+use crate::{Error, Http, Region, Result, Session};
 use serde::de::DeserializeOwned;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 /// COROS client. Cheap to clone.
 #[derive(Clone)]
@@ -16,7 +17,71 @@ struct Inner {
     session: Mutex<Option<Session>>,
 }
 
+/// Builds a [`Coros`] client.
+#[derive(Debug, Clone)]
+pub struct CorosBuilder {
+    region: Region,
+    timeout: Duration,
+    user_agent: String,
+    session: Option<Session>,
+    creds: Option<(String, String)>,
+}
+
+impl CorosBuilder {
+    /// Choose the region (default: US).
+    pub fn region(mut self, region: Region) -> Self {
+        self.region = region;
+        self
+    }
+    /// Per-request timeout (default 30 s).
+    pub fn timeout(mut self, t: Duration) -> Self {
+        self.timeout = t;
+        self
+    }
+    /// Override the User-Agent.
+    pub fn user_agent(mut self, ua: impl Into<String>) -> Self {
+        self.user_agent = ua.into();
+        self
+    }
+    /// Start from a saved session (no login call).
+    pub fn session(mut self, s: Session) -> Self {
+        self.session = Some(s);
+        self
+    }
+    /// Keep credentials for lazy login and re-login on 1019.
+    pub fn credentials(mut self, email: impl Into<String>, password: impl Into<String>) -> Self {
+        self.creds = Some((email.into(), password.into()));
+        self
+    }
+    /// Build without any network call.
+    pub fn build(self) -> Result<Coros> {
+        let client = reqwest::Client::builder()
+            .timeout(self.timeout)
+            .user_agent(self.user_agent)
+            .build()?;
+        let http = Http::with_client(self.region.base_url(), client);
+        Ok(Coros::from_parts(http, self.creds, self.session))
+    }
+    /// Log in now and return a ready client.
+    pub async fn login(self, email: &str, password: &str) -> Result<Coros> {
+        let client = self.credentials(email, password).build()?;
+        client.relogin().await?;
+        Ok(client)
+    }
+}
+
 impl Coros {
+    /// Start building a client.
+    pub fn builder() -> CorosBuilder {
+        CorosBuilder {
+            region: Region::Us,
+            timeout: Duration::from_secs(30),
+            user_agent: concat!("coros-rs/", env!("CARGO_PKG_VERSION")).into(),
+            session: None,
+            creds: None,
+        }
+    }
+
     #[doc(hidden)]
     pub fn from_parts(
         http: Http,
