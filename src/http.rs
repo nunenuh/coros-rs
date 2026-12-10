@@ -44,6 +44,38 @@ impl Http {
         decode(path, authed(req, auth).send().await?).await
     }
 
+    /// Resolve an absolute or relative URL; refuses plain http except localhost.
+    pub(crate) fn resolve(&self, s: &str) -> Result<Url> {
+        let u = match Url::parse(s) {
+            Ok(u) => u,
+            Err(_) => self
+                .base
+                .join(s)
+                .map_err(|e| Error::InvalidInput(e.to_string()))?,
+        };
+        if !crate::region::url_allowed(&u) {
+            return Err(Error::InvalidInput(format!(
+                "refusing to fetch {u}: not https"
+            )));
+        }
+        Ok(u)
+    }
+
+    /// GET a URL without any COROS credentials; non-2xx is an error.
+    pub(crate) async fn fetch(&self, url: &Url) -> Result<reqwest::Response> {
+        let resp = self.client.get(url.clone()).send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            return Ok(resp);
+        }
+        let mut body = resp.text().await.unwrap_or_default();
+        body.truncate(floor_boundary(&body, BODY_CUT));
+        Err(Error::Status {
+            status: status.as_u16(),
+            body,
+        })
+    }
+
     /// POST with query parameters and an empty body.
     pub async fn post_query<T: DeserializeOwned>(
         &self,

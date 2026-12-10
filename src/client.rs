@@ -102,6 +102,10 @@ impl Coros {
         self.inner.session.lock().unwrap().clone()
     }
 
+    pub(crate) fn http(&self) -> &Http {
+        &self.inner.http
+    }
+
     /// Run a call with the session; log in first if there is none and credentials are held,
     /// and on 1019 log in once more and retry once.
     pub(crate) async fn authed<T, F, Fut>(&self, f: F) -> Result<T>
