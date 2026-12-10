@@ -135,6 +135,22 @@ impl Coros {
             .await
     }
 
+    /// POST one file as multipart.
+    pub(crate) async fn post_file<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        file_name: &str,
+        bytes: &[u8],
+    ) -> Result<T> {
+        self.authed(|s| async move {
+            self.inner
+                .http
+                .post_file(path, file_name, bytes.to_vec(), s.as_ref())
+                .await
+        })
+        .await
+    }
+
     /// POST a JSON body.
     pub(crate) async fn post_json<T: DeserializeOwned>(
         &self,

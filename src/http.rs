@@ -96,6 +96,29 @@ impl Http {
         .await
     }
 
+    /// POST a multipart form with one file part named `file`.
+    pub(crate) async fn post_file<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        file_name: &str,
+        bytes: Vec<u8>,
+        auth: Option<&crate::Session>,
+    ) -> Result<T> {
+        let url = self
+            .base
+            .join(path.trim_start_matches('/'))
+            .map_err(|e| Error::InvalidInput(e.to_string()))?;
+        let part = reqwest::multipart::Part::bytes(bytes).file_name(file_name.to_string());
+        let form = reqwest::multipart::Form::new().part("file", part);
+        decode(
+            path,
+            authed(self.client.post(url).multipart(form), auth)
+                .send()
+                .await?,
+        )
+        .await
+    }
+
     /// POST a JSON body and decode `data` from the envelope.
     pub async fn post_json<T: DeserializeOwned>(
         &self,
