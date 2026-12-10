@@ -62,3 +62,17 @@ impl Coros {
         Err(Error::PageLimit)
     }
 }
+
+/// An id sent to COROS must be a plain token: letters, digits, `-` or `_`.
+pub(crate) fn check_id(id: &str) -> crate::Result<()> {
+    if id.is_empty()
+        || !id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    {
+        return Err(crate::Error::InvalidInput(
+            "id must be letters, digits, '-' or '_'".into(),
+        ));
+    }
+    Ok(())
+}

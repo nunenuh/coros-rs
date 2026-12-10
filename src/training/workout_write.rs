@@ -138,9 +138,7 @@ impl Coros {
 
     /// Replace a workout's content.
     pub async fn update_workout(&self, id: &str, draft: &WorkoutDraft) -> Result<()> {
-        if id.is_empty() {
-            return Err(Error::InvalidInput("id is empty".into()));
-        }
+        super::check_id(id)?;
         let mut program = self.calculate(draft).await?;
         program["id"] = json!(id);
         let _: Value = self.post_json("/training/program/update", &program).await?;
@@ -149,9 +147,7 @@ impl Coros {
 
     /// Delete one workout.
     pub async fn delete_workout(&self, id: &str) -> Result<()> {
-        if id.is_empty() {
-            return Err(Error::InvalidInput("id is empty".into()));
-        }
+        super::check_id(id)?;
         let _: Value = self
             .post_json("/training/program/delete", &json!([id]))
             .await?;

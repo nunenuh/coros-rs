@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Hardening: ids passed to workout, plan and schedule calls must be letters, digits, `-` or `_`.
 - Hardening: redirects are never followed; `build()` rejects a custom region that is not https (or localhost http).
 - Docs: README status table; every method is research only.
 

@@ -2,7 +2,7 @@
 
 use super::{list_of, text};
 use crate::health::as_num;
-use crate::{Coros, Error, Result};
+use crate::{Coros, Result};
 use serde_json::Value;
 
 /// A plan in the list.
@@ -60,9 +60,7 @@ impl Coros {
 
     /// One plan (`POST /training/plan/detail`).
     pub async fn plan(&self, id: &str) -> Result<Plan> {
-        if id.is_empty() {
-            return Err(Error::InvalidInput("id is empty".into()));
-        }
+        super::check_id(id)?;
         let raw: Value = self
             .post_json("/training/plan/detail", &serde_json::json!({"id": id}))
             .await?;

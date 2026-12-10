@@ -12,9 +12,7 @@ fn day_int(d: NaiveDate) -> i64 {
 impl Coros {
     /// Put a saved workout on a calendar day (`POST /training/schedule/update`).
     pub async fn schedule_workout(&self, workout_id: &str, day: NaiveDate) -> Result<()> {
-        if workout_id.is_empty() {
-            return Err(Error::InvalidInput("workout_id is empty".into()));
-        }
+        super::check_id(workout_id)?;
         let body = json!({
             "entities": [{"happenDay": day_int(day), "programId": workout_id}],
             "programs": [{"id": workout_id}],
