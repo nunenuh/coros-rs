@@ -27,7 +27,7 @@ async fn login_needs_code(s: &MockServer) {
 
 async fn pending(s: &MockServer) -> coros::PendingLogin {
     match builder(s).begin_login("me@x.y", "pw").await.unwrap() {
-        LoginOutcome::NeedsCode(p) => p,
+        LoginOutcome::NeedsCode(p) => *p,
         other => panic!("{other:?}"),
     }
 }

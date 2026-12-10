@@ -13,7 +13,7 @@ pub enum LoginOutcome {
     /// Signed in; no second factor was needed.
     Ready(Coros),
     /// A code is needed: call [`PendingLogin::send_code`] then [`PendingLogin::verify`].
-    NeedsCode(PendingLogin),
+    NeedsCode(Box<PendingLogin>),
 }
 
 struct Challenge {
