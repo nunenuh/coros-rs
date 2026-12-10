@@ -5,7 +5,8 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | Endpoint | Status |
 |---|---|
 | envelope `{result, message, data}`; 0000/1000 ok, 1019 token, 1030 credentials | research |
-| `POST /account/login` (MD5) | research |
+| `POST /account/login` with `p1`/`p2` (bcrypt of the MD5 hex, default) | research: one source read the production bundle (CorosLink `docs/coros-login-protocol.md`, 2026-09-04); shape-checked 2026-12-11 with an invalid account (1030), never logged in |
+| `POST /account/login` with `pwd` (MD5, opt-in) | research; shape-checked the same way (1030), never logged in |
 | `GET /account/query` (profile) | research |
 | sport codes 100-104,200,201,300,301,402,10000 | research |
 | `GET /activity/query` | research |
