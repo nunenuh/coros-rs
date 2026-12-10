@@ -118,6 +118,9 @@ async fn token_is_sent_as_header() {
         .mount(&server)
         .await;
     let http = Http::new(server.uri().parse().unwrap());
-    let r = http.get_json::<X>("/t", &[], Some("t1")).await.unwrap();
+    let r = http
+        .get_json::<X>("/t", &[], Some(&coros::Session::new("t1", "u1")))
+        .await
+        .unwrap();
     assert_eq!(r.x, 1);
 }
