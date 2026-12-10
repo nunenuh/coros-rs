@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `delete_activity` (permanent; single id only).
 - `upload_fit` and `upload_fit_file` (write; FIT header and 25 MB checks).
 - `schedule_workout` and `unschedule` (writes; fake server only).
 - `create_workout`, `update_workout`, `delete_workout` (writes; tested on a fake server only).
