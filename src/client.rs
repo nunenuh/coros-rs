@@ -102,24 +102,50 @@ impl Coros {
         self.inner.session.lock().unwrap().clone()
     }
 
+    /// Run a call with the session; log in first if there is none and credentials are held,
+    /// and on 1019 log in once more and retry once.
+    pub(crate) async fn authed<T, F, Fut>(&self, f: F) -> Result<T>
+    where
+        F: Fn(Option<Session>) -> Fut,
+        Fut: std::future::Future<Output = Result<T>>,
+    {
+        if self.session().is_none() && self.inner.creds.is_some() {
+            self.relogin().await?;
+        }
+        match f(self.session()).await {
+            Err(Error::TokenInvalid) if self.inner.creds.is_some() => {
+                self.relogin().await?;
+                f(self.session()).await
+            }
+            other => other,
+        }
+    }
+
     #[doc(hidden)]
     pub async fn get_json<T: DeserializeOwned>(
         &self,
         path: &str,
         query: &[(&str, String)],
     ) -> Result<T> {
-        if self.session().is_none() && self.inner.creds.is_some() {
-            self.relogin().await?;
-        }
-        let s = self.session();
-        match self.inner.http.get_json(path, query, s.as_ref()).await {
-            Err(Error::TokenInvalid) if self.inner.creds.is_some() => {
-                self.relogin().await?;
-                let s = self.session();
-                self.inner.http.get_json(path, query, s.as_ref()).await
+        self.authed(|s| async move { self.inner.http.get_json(path, query, s.as_ref()).await })
+            .await
+    }
+
+    /// POST with query parameters and no body. `with_user` adds the session's `userId`.
+    pub(crate) async fn post_query<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        query: &[(&str, String)],
+        with_user: bool,
+    ) -> Result<T> {
+        self.authed(|s| async move {
+            let mut q = query.to_vec();
+            if let (true, Some(sess)) = (with_user, s.as_ref()) {
+                q.push(("userId", sess.user_id().to_string()));
             }
-            other => other,
-        }
+            self.inner.http.post_query(path, &q, s.as_ref()).await
+        })
+        .await
     }
 
     async fn relogin(&self) -> Result<()> {
