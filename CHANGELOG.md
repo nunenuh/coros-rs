@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `Coros::profile()` and `examples/probe.rs` (read-only).
 - `Coros::builder()` (region, timeout, user agent, session, credentials, login).
 - `Session::save`/`load` (0600, atomic); `Coros` re-logs in once on 1019.
 - `Http::login` (MD5), `Session` with redacted Debug, `post_json`.

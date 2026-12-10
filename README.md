@@ -14,3 +14,13 @@ No test calls the real COROS.
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Probe your own account (read-only)
+
+Put `COROS_EMAIL`, `COROS_PASSWORD` and optionally `COROS_REGION` (`us`, `eu`, `cn`) in a `.env` file (gitignored), then:
+
+```sh
+cargo run --example probe
+```
+
+It logs in and calls a few read endpoints, printing only status, counts and key names, never your values.
