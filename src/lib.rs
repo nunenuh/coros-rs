@@ -25,4 +25,4 @@ pub use profile::Profile;
 pub use region::Region;
 pub use session::Session;
 pub use sport::SportType;
-pub use training::{Step, Workout, WorkoutSummary};
+pub use training::{Plan, PlanDay, PlanSummary, Step, Workout, WorkoutSummary};

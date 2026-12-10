@@ -1,9 +1,12 @@
 //! Training: workouts, plans, calendar.
 
+mod plan;
 mod workout;
 
+pub use plan::{Plan, PlanDay, PlanSummary};
 pub use workout::{Step, Workout, WorkoutSummary};
 
+use crate::{Coros, Error, Result, SportType};
 use serde_json::Value;
 
 /// The array in a reply that is either a bare array or an object holding it under one of `keys`.
@@ -15,5 +18,40 @@ pub(crate) fn list_of<'a>(data: &'a Value, keys: &[&str]) -> &'a [Value] {
             .find_map(|k| o.get(*k).and_then(Value::as_array))
             .map_or(&[], |v| v.as_slice()),
         _ => &[],
+    }
+}
+
+/// A string or number as text.
+pub(crate) fn text(v: Option<&Value>) -> Option<String> {
+    match v? {
+        Value::String(s) => Some(s.clone()),
+        Value::Number(n) => Some(n.to_string()),
+        _ => None,
+    }
+}
+
+/// The `sportType` code of an entry.
+pub(crate) fn sport_of(v: &Value) -> SportType {
+    v.get("sportType")
+        .and_then(crate::health::as_num)
+        .map_or(SportType::Other(0), |n| SportType::from_code(n as u32))
+}
+
+const PAGE_SIZE: usize = 100;
+
+impl Coros {
+    /// Every item from a paged `POST` list, 100 per page, stopping on a short or empty page.
+    pub(crate) async fn post_pages(&self, path: &str, keys: &[&str]) -> Result<Vec<Value>> {
+        let mut all = Vec::new();
+        for page in 1..=crate::MAX_PAGES {
+            let body = serde_json::json!({"pageNumber": page, "size": PAGE_SIZE});
+            let data: Value = self.post_json(path, &body).await?;
+            let items = list_of(&data, keys);
+            all.extend(items.iter().cloned());
+            if items.len() < PAGE_SIZE {
+                return Ok(all);
+            }
+        }
+        Err(Error::PageLimit)
     }
 }

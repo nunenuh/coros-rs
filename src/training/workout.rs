@@ -1,5 +1,6 @@
 //! Saved workouts.
 
+use super::{list_of, sport_of, text};
 use crate::{Coros, Error, Result, SportType};
 use serde_json::Value;
 
@@ -51,22 +52,6 @@ pub struct Workout {
     pub raw: Value,
 }
 
-const PAGE_SIZE: usize = 100;
-
-fn text(v: Option<&Value>) -> Option<String> {
-    match v? {
-        Value::String(s) => Some(s.clone()),
-        Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    }
-}
-
-fn sport_of(v: &Value) -> SportType {
-    v.get("sportType")
-        .and_then(super::super::health::as_num)
-        .map_or(SportType::Other(0), |n| SportType::from_code(n as u32))
-}
-
 fn step_of(v: &Value) -> Step {
     const KNOWN: [&str; 5] = ["name", "exerciseType", "duration", "distance", "targetType"];
     let Some(o) = v
@@ -88,27 +73,23 @@ fn step_of(v: &Value) -> Step {
 impl Coros {
     /// All saved workouts (`POST /training/program/query`), 100 per page.
     pub async fn workouts(&self) -> Result<Vec<WorkoutSummary>> {
-        let mut all = Vec::new();
-        for page in 1..=crate::MAX_PAGES {
-            let body = serde_json::json!({"pageNumber": page, "size": PAGE_SIZE});
-            let data: Value = self.post_json("/training/program/query", &body).await?;
-            let items = super::list_of(&data, &["dataList", "programList", "list"]);
-            let n = items.len();
-            for it in items {
-                if let Some(id) = text(it.get("id")) {
-                    all.push(WorkoutSummary {
-                        id,
-                        name: text(it.get("name")),
-                        sport: sport_of(it),
-                        raw: it.clone(),
-                    });
-                }
-            }
-            if n < PAGE_SIZE {
-                return Ok(all);
-            }
-        }
-        Err(Error::PageLimit)
+        let items = self
+            .post_pages(
+                "/training/program/query",
+                &["dataList", "programList", "list"],
+            )
+            .await?;
+        Ok(items
+            .into_iter()
+            .filter_map(|it| {
+                Some(WorkoutSummary {
+                    id: text(it.get("id"))?,
+                    name: text(it.get("name")),
+                    sport: sport_of(&it),
+                    raw: it,
+                })
+            })
+            .collect())
     }
 
     /// One workout with its steps (`POST /training/program/detail`).
@@ -119,7 +100,7 @@ impl Coros {
         let raw: Value = self
             .post_json("/training/program/detail", &serde_json::json!({"id": id}))
             .await?;
-        let mut steps: Vec<&Value> = super::list_of(&raw, &["exercises", "exerciseList"])
+        let mut steps: Vec<&Value> = list_of(&raw, &["exercises", "exerciseList"])
             .iter()
             .collect();
         steps.sort_by_key(|s| {
