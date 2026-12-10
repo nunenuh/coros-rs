@@ -88,7 +88,13 @@ impl CorosBuilder {
     }
     /// Build without any network call.
     pub fn build(self) -> Result<Coros> {
+        if !crate::region::url_allowed(&self.region.base_url()) {
+            return Err(Error::InvalidInput(
+                "region base URL must be https (or http on localhost)".into(),
+            ));
+        }
         let client = reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
             .timeout(self.timeout)
             .user_agent(self.user_agent)
             .build()?;
