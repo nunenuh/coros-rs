@@ -5,6 +5,7 @@ mod activity;
 mod auth;
 mod client;
 mod error;
+mod health;
 mod http;
 mod lenient;
 mod profile;
@@ -15,6 +16,7 @@ mod sport;
 pub use activity::{ActivityDetail, ActivityQuery, ActivitySummary, FileType, Lap, Page};
 pub use client::{Coros, CorosBuilder};
 pub use error::{Error, Result};
+pub use health::{Dashboard, Hrv, RacePrediction};
 #[doc(hidden)]
 pub use http::Http;
 pub use profile::Profile;
