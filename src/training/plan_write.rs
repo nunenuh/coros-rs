@@ -32,7 +32,11 @@ impl Coros {
         if draft.days.is_empty() {
             return bad("a plan needs at least one day");
         }
-        if draft.days.iter().any(|d| d.workout_id.is_empty()) {
+        if draft
+            .days
+            .iter()
+            .any(|d| super::check_id(&d.workout_id).is_err())
+        {
             return bad("every day needs a workout id");
         }
         let entities: Vec<Value> = draft
@@ -52,9 +56,7 @@ impl Coros {
 
     /// Delete one plan (`POST /training/plan/delete`).
     pub async fn delete_plan(&self, id: &str) -> Result<()> {
-        if id.is_empty() {
-            return Err(Error::InvalidInput("id is empty".into()));
-        }
+        super::check_id(id)?;
         let _: Value = self
             .post_json("/training/plan/delete", &json!([id]))
             .await?;

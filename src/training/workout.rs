@@ -1,7 +1,7 @@
 //! Saved workouts.
 
 use super::{list_of, sport_of, text};
-use crate::{Coros, Error, Result, SportType};
+use crate::{Coros, Result, SportType};
 use serde_json::Value;
 
 /// A workout in the list.
@@ -94,9 +94,7 @@ impl Coros {
 
     /// One workout with its steps (`POST /training/program/detail`).
     pub async fn workout(&self, id: &str) -> Result<Workout> {
-        if id.is_empty() {
-            return Err(Error::InvalidInput("id is empty".into()));
-        }
+        super::check_id(id)?;
         let raw: Value = self
             .post_json("/training/program/detail", &serde_json::json!({"id": id}))
             .await?;
