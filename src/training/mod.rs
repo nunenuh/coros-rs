@@ -1,9 +1,11 @@
 //! Training: workouts, plans, calendar.
 
 mod plan;
+mod schedule;
 mod workout;
 
 pub use plan::{Plan, PlanDay, PlanSummary};
+pub use schedule::{Exercise, ScheduledItem};
 pub use workout::{Step, Workout, WorkoutSummary};
 
 use crate::{Coros, Error, Result, SportType};
