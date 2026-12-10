@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `Coros::schedule` and `exercises` (reads only; ids kept for later edits).
 - `Coros::plans` and `plan` (reads only; shapes unconfirmed).
 - `Coros::workouts` and `workout` (reads only; shapes unconfirmed).
 - `Coros::analyse` (VO2max, LTHR, stamina, load ratio; shapes unconfirmed).
