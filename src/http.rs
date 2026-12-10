@@ -119,12 +119,20 @@ impl Http {
         .await
     }
 
-    /// POST to `/account/login` with the language header the web client sends; returns the `data` value.
-    pub(crate) async fn post_login(&self, body: &Value) -> Result<Value> {
-        let path = "/account/login";
+    /// The same client against another host (used when a challenge names another region).
+    #[cfg(feature = "experimental")]
+    pub(crate) fn with_base(&self, base: Url) -> Http {
+        Http {
+            client: self.client.clone(),
+            base,
+        }
+    }
+
+    /// POST to a pre-login path with the language header the web client sends; returns the `data` value.
+    pub(crate) async fn post_public(&self, path: &str, body: &Value) -> Result<Value> {
         let url = self
             .base
-            .join("account/login")
+            .join(path.trim_start_matches('/'))
             .map_err(|e| Error::InvalidInput(e.to_string()))?;
         let req = self
             .client

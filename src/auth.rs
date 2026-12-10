@@ -45,6 +45,24 @@ impl Http {
         password: &str,
         method: LoginMethod,
     ) -> Result<Session> {
+        let data = self.login_raw(email, password, method).await?;
+        if data.get("accessToken").is_none() && data.get("loginTicket").is_some() {
+            return Err(Error::TwoFactorRequired);
+        }
+        let d: LoginData = serde_json::from_value(data).map_err(|source| Error::Decode {
+            path: "/account/login".into(),
+            source,
+        })?;
+        Ok(Session::new(d.access_token, d.user_id))
+    }
+
+    /// The `data` of the login reply, whether it holds a token or a two-factor challenge.
+    pub(crate) async fn login_raw(
+        &self,
+        email: &str,
+        password: &str,
+        method: LoginMethod,
+    ) -> Result<serde_json::Value> {
         if email.is_empty() || password.is_empty() {
             return Err(Error::InvalidInput(
                 "email and password are required".into(),
@@ -60,15 +78,7 @@ impl Http {
                 body["p2"] = serde_json::json!(p2);
             }
         }
-        let data = self.post_login(&body).await?;
-        if data.get("accessToken").is_none() && data.get("loginTicket").is_some() {
-            return Err(Error::TwoFactorRequired);
-        }
-        let d: LoginData = serde_json::from_value(data).map_err(|source| Error::Decode {
-            path: "/account/login".into(),
-            source,
-        })?;
-        Ok(Session::new(d.access_token, d.user_id))
+        self.post_public("/account/login", &body).await
     }
 }
 

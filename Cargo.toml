@@ -10,6 +10,10 @@ readme = "README.md"
 keywords = ["coros", "fitness", "running", "training"]
 categories = ["api-bindings"]
 
+[features]
+# Single-source, unverified features. Off by default.
+experimental = []
+
 [dependencies]
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "multipart"] }
 serde = { version = "1", features = ["derive"] }
