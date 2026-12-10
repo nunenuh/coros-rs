@@ -1,9 +1,12 @@
 //! A signed-in COROS session.
 
+use crate::{Error, Result};
+use serde::{Deserialize, Serialize};
 use std::fmt;
+use std::path::Path;
 
 /// Token and user id from a login. The token is hidden from `Debug`.
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Session {
     pub(crate) access_token: String,
     pub(crate) user_id: String,
@@ -24,6 +27,41 @@ impl Session {
     /// The access token (secret).
     pub fn access_token(&self) -> &str {
         &self.access_token
+    }
+}
+
+impl Session {
+    /// Save as JSON with mode 0600 (Unix), written atomically.
+    pub fn save(&self, path: impl AsRef<Path>) -> Result<()> {
+        use std::io::Write;
+        let path = path.as_ref();
+        let tmp = path.with_extension("tmp");
+        let json =
+            serde_json::to_vec_pretty(self).map_err(|e| Error::InvalidInput(e.to_string()))?;
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        let res = opts
+            .open(&tmp)
+            .and_then(|mut f| f.write_all(&json))
+            .and_then(|_| std::fs::rename(&tmp, path));
+        if res.is_err() {
+            let _ = std::fs::remove_file(&tmp);
+        }
+        Ok(res?)
+    }
+    /// Load a saved session.
+    pub fn load(path: impl AsRef<Path>) -> Result<Session> {
+        let path = path.as_ref();
+        let bytes = std::fs::read(path)?;
+        serde_json::from_slice(&bytes).map_err(|source| Error::Decode {
+            path: path.display().to_string(),
+            source,
+        })
     }
 }
 
