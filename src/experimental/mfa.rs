@@ -146,12 +146,12 @@ impl CorosBuilder {
             },
             _ => http,
         };
-        Ok(LoginOutcome::NeedsCode(PendingLogin {
+        Ok(LoginOutcome::NeedsCode(Box::new(PendingLogin {
             http,
             challenge,
             creds,
             method: self.method,
-        }))
+        })))
     }
 }
 
