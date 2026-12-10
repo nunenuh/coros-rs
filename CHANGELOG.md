@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `Coros::activities` and `activities_page` with filters and paging; `ActivitySummary`.
 - `SportType` table (codes from research, unconfirmed).
 - `Coros::profile()` and `examples/probe.rs` (read-only).
 - `Coros::builder()` (region, timeout, user agent, session, credentials, login).
