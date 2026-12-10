@@ -14,20 +14,9 @@ pub(crate) fn md5_hex(s: &str) -> String {
 struct LoginData {
     #[serde(rename = "accessToken")]
     access_token: String,
-    #[serde(rename = "userId", deserialize_with = "id_as_string")]
+    #[serde(rename = "userId", deserialize_with = "crate::lenient::id_string")]
     user_id: String,
 }
-
-fn id_as_string<'de, D: serde::Deserializer<'de>>(d: D) -> std::result::Result<String, D::Error> {
-    match serde_json::Value::deserialize(d)? {
-        serde_json::Value::String(s) => Ok(s),
-        serde_json::Value::Number(n) => Ok(n.to_string()),
-        _ => Err(serde::de::Error::custom(
-            "userId must be a string or number",
-        )),
-    }
-}
-use serde::Deserialize;
 
 impl Http {
     /// Log in with email and password (`POST /account/login`).

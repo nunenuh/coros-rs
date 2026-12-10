@@ -8,3 +8,4 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | `POST /account/login` (MD5) | research |
 | `GET /account/query` (profile) | research |
 | sport codes 100-104,200,201,300,301,402,10000 | research |
+| `GET /activity/query` | research |

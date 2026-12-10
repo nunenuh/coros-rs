@@ -43,6 +43,9 @@ pub enum Error {
     /// A caller argument was rejected before any request was made.
     #[error("invalid input: {0}")]
     InvalidInput(String),
+    /// The server kept sending pages past the safety cap.
+    #[error("stopped after too many pages")]
+    PageLimit,
     /// File system error.
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),
