@@ -223,7 +223,10 @@ impl Http {
             Some(200) => Ok(v.get("data").cloned().unwrap_or(Value::Null)),
             Some(401) => Err(Error::TokenInvalid),
             _ => Err(Error::Api {
-                code: v.get("code").map(|c| c.to_string()).unwrap_or_default(),
+                code: v
+                    .get("code")
+                    .map(std::string::ToString::to_string)
+                    .unwrap_or_default(),
                 message: v
                     .get("msg")
                     .and_then(Value::as_str)

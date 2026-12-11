@@ -1,3 +1,4 @@
+//! Tests for profile write.
 use chrono::NaiveDate;
 use coros::{ClimbConfig, Coros, Error, ProfileUpdate, Region, Session};
 use serde_json::json;

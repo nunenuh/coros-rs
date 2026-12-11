@@ -1,3 +1,4 @@
+//! Tests for two factor.
 #![cfg(feature = "experimental")]
 
 use coros::{Coros, Error, LoginOutcome, Region};

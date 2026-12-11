@@ -1,3 +1,4 @@
+//! Tests for dashboard detail.
 use coros::{Coros, Error, Region, Session, SportType};
 use serde_json::{json, Value};
 use wiremock::matchers::{method, path};

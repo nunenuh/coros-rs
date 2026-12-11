@@ -1,3 +1,4 @@
+//! Tests for workouts read.
 use coros::{Coros, Error, Region, Session, SportType, Step};
 use serde_json::{json, Value};
 use wiremock::matchers::{body_partial_json, method, path, query_param};

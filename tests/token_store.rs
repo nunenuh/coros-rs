@@ -1,3 +1,4 @@
+//! Tests for token store.
 use coros::{Coros, Error, Http, Session};
 use serde::Deserialize;
 use serde_json::json;

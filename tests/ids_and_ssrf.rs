@@ -1,3 +1,4 @@
+//! Tests for ids and ssrf.
 use coros::{Coros, Error, Region};
 use wiremock::MockServer;
 

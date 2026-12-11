@@ -1,3 +1,4 @@
+//! Tests for session refresh.
 use coros::{Coros, Error, LoginMethod, Region, Session};
 use serde_json::{json, Value};
 use wiremock::matchers::{body_partial_json, header, header_exists, method, path};

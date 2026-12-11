@@ -1,3 +1,4 @@
+//! Tests for profile.
 use coros::{Coros, Region, Session};
 use serde_json::json;
 use wiremock::matchers::{method, path};

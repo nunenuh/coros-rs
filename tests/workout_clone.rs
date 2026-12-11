@@ -1,3 +1,4 @@
+//! Tests for workout clone.
 use coros::{Coros, Error, Region, Session};
 use serde_json::{json, Value};
 use wiremock::matchers::{method, path, query_param};

@@ -1,3 +1,4 @@
+//! Tests for schedule read.
 use chrono::NaiveDate;
 use coros::{Coros, Error, Region, Session};
 use serde_json::{json, Value};

@@ -22,8 +22,7 @@ async fn main() {
         "call 1: {}",
         c.workouts()
             .await
-            .map(|w| w.len().to_string())
-            .unwrap_or_else(|e| e.to_string())
+            .map_or_else(|e| e.to_string(), |w| w.len().to_string())
     );
     for i in 1..=2 {
         let r = c.refresh().await;
@@ -37,8 +36,7 @@ async fn main() {
             "call after refresh {i}: {}",
             c.workouts()
                 .await
-                .map(|w| w.len().to_string())
-                .unwrap_or_else(|e| e.to_string())
+                .map_or_else(|e| e.to_string(), |w| w.len().to_string())
         );
     }
     // The first token no longer works: a client that only has it and no cookies is signed out.
@@ -51,8 +49,7 @@ async fn main() {
         stale
             .workouts()
             .await
-            .map(|w| w.len().to_string())
-            .unwrap_or_else(|e| e.to_string())
+            .map_or_else(|e| e.to_string(), |w| w.len().to_string())
     );
     println!(
         "logout: {:?}; session cleared={}",
@@ -63,7 +60,6 @@ async fn main() {
         "after logout (credentials are held, so it logs in again): {}",
         c.workouts()
             .await
-            .map(|w| w.len().to_string())
-            .unwrap_or_else(|e| e.to_string())
+            .map_or_else(|e| e.to_string(), |w| w.len().to_string())
     );
 }

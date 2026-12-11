@@ -46,7 +46,7 @@ async fn main() {
     let mut cleanup_ok = true;
     println!(
         "read back steps: {}",
-        c.workout(&id).await.map(|w| w.steps.len()).unwrap_or(0)
+        c.workout(&id).await.map_or(0, |w| w.steps.len())
     );
     match c
         .rename_workout(&id, "coros-rs write check renamed (delete me)")

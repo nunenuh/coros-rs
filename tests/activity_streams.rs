@@ -1,3 +1,4 @@
+//! Tests for activity streams.
 use coros::{ActivityDetail, Coros, Error, Region, Session, SportType};
 use serde_json::{json, Value};
 use wiremock::matchers::{method, path, query_param, query_param_is_missing};

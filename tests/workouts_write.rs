@@ -1,3 +1,4 @@
+//! Tests for workouts write.
 use coros::{Coros, DraftStep, Error, Region, Session, SportType, StepEnd, StepKind, WorkoutDraft};
 use serde_json::{json, Value};
 use wiremock::matchers::{method, path};
@@ -135,7 +136,7 @@ async fn invalid_drafts_make_no_request() {
             ..draft()
         },
         WorkoutDraft {
-            name: "".into(),
+            name: String::new(),
             ..draft()
         },
         WorkoutDraft {

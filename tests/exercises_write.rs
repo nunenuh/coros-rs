@@ -1,3 +1,4 @@
+//! Tests for exercises write.
 use coros::{Coros, Error, ExerciseDraft, ExerciseEdit, Region, Session};
 use serde_json::{json, Value};
 use wiremock::matchers::{body_json, method, path};

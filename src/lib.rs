@@ -12,7 +12,6 @@
 //! let profile = coros.profile().await?;
 //! # let _ = profile; Ok(()) }
 //! ```
-#![warn(missing_docs)]
 
 mod activity;
 mod auth;

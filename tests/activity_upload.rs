@@ -1,3 +1,4 @@
+//! Tests for activity upload.
 use coros::{Coros, Error, Region, Session, MAX_FIT_BYTES};
 use serde_json::json;
 use wiremock::matchers::{header_regex, method, path, path_regex};

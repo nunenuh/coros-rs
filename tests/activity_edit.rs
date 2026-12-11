@@ -1,3 +1,4 @@
+//! Tests for activity edit.
 use coros::{ActivityEdit, Coros, Error, Region, Session};
 use serde_json::{json, Value};
 use wiremock::matchers::{body_json, method, path};

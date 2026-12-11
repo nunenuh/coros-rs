@@ -1,3 +1,4 @@
+//! Tests for activity import.
 use coros::{Coros, Error, ImportStatus, Region, Session};
 use serde_json::json;
 use wiremock::matchers::{body_json, method, path};

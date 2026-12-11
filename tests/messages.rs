@@ -1,3 +1,4 @@
+//! Tests for messages.
 use coros::{Coros, Error, MessageQuery, Region, Session};
 use serde_json::json;
 use wiremock::matchers::{body_json, method, path};

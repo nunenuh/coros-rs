@@ -67,8 +67,7 @@ impl SportType {
         Self::TABLE
             .iter()
             .find(|(_, c)| *c == code)
-            .map(|(s, _)| *s)
-            .unwrap_or(SportType::Other(code))
+            .map_or(SportType::Other(code), |(s, _)| *s)
     }
 
     /// Short lower-case name.

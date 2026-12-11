@@ -1,3 +1,4 @@
+//! Tests for activity list.
 use chrono::NaiveDate;
 use coros::{ActivityQuery, Coros, Error, Region, Session, SportType};
 use serde_json::{json, Value};

@@ -1,3 +1,4 @@
+//! Tests for schedule write.
 use chrono::NaiveDate;
 use coros::{Coros, Error, Region, ScheduledItem, Session};
 use serde_json::{json, Value};

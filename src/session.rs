@@ -64,7 +64,7 @@ impl Session {
         let res = opts
             .open(&tmp)
             .and_then(|mut f| f.write_all(&json))
-            .and_then(|_| std::fs::rename(&tmp, path));
+            .and_then(|()| std::fs::rename(&tmp, path));
         if res.is_err() {
             let _ = std::fs::remove_file(&tmp);
         }
@@ -87,6 +87,6 @@ impl fmt::Debug for Session {
             .field("user_id", &self.user_id)
             .field("access_token", &"<hidden>")
             .field("can_refresh", &self.can_refresh())
-            .finish()
+            .finish_non_exhaustive()
     }
 }

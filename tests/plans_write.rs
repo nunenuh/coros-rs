@@ -1,3 +1,4 @@
+//! Tests for plans write.
 use coros::{Coros, Error, PlanDraft, PlanDraftDay, Region, Session};
 use serde_json::{json, Value};
 use wiremock::matchers::{method, path, path_regex};
@@ -120,7 +121,7 @@ async fn invalid_drafts_make_no_request() {
         PlanDraft {
             days: vec![PlanDraftDay {
                 offset_day: 0,
-                workout_id: "".into(),
+                workout_id: String::new(),
             }],
             ..draft()
         },

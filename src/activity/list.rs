@@ -115,9 +115,7 @@ fn no_sport() -> SportType {
 fn sport_lenient<'de, D: serde::Deserializer<'de>>(
     d: D,
 ) -> std::result::Result<SportType, D::Error> {
-    Ok(crate::lenient::int(d)?
-        .map(|c| SportType::from_code(c as u32))
-        .unwrap_or_else(no_sport))
+    Ok(crate::lenient::int(d)?.map_or_else(no_sport, |c| SportType::from_code(c as u32)))
 }
 
 impl ActivitySummary {

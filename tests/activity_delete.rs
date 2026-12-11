@@ -1,3 +1,4 @@
+//! Tests for activity delete.
 use coros::{Coros, Error, Region, Session, SportType};
 use serde_json::json;
 use wiremock::matchers::{method, path, query_param};

@@ -1,3 +1,4 @@
+//! Tests for activity download.
 use coros::{Coros, Error, FileType, Region, Session, SportType};
 use serde_json::json;
 use tokio::io::AsyncWriteExt;

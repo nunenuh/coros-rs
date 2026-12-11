@@ -1,3 +1,4 @@
+//! Tests for activity export.
 use coros::{Coros, Error, ExportFileType, Region, Session};
 use serde_json::json;
 use wiremock::matchers::{body_json, method, path};

@@ -1,3 +1,4 @@
+//! Tests for region.
 use coros::Region;
 
 #[test]

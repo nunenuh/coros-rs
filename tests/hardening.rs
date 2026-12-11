@@ -1,3 +1,4 @@
+//! Tests for hardening.
 use coros::{Coros, Error, Region};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
