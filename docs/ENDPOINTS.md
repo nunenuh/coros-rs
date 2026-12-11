@@ -6,14 +6,14 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 |---|---|
 | envelope `{result, message, data}`; 0000/1000 ok, 1019 token, 1030 credentials | research |
 | `POST /account/login` with `p1`/`p2` (bcrypt of the MD5 hex, default) | **probed 2026-12-11: logs in on the US region**. Earlier note: one source read the production bundle (CorosLink `docs/coros-login-protocol.md`, 2026-09-04); shape-checked 2026-12-11 with an invalid account (1030), never logged in |
-| `POST /account/login` with `pwd` (MD5, opt-in) | research; shape-checked the same way (1030), never logged in |
+| `POST /account/login` with `pwd` (MD5, opt-in) | **probed 2026-12-11: also logs in on the US region**, so both methods are accepted there; keep bcrypt as the default. Earlier note: shape-checked the same way (1030), never logged in |
 | `GET /account/query` (profile) | probed 2026-12-11, read only, US region |
 | sport codes 100-104,200,201,300,301,402,10000 | research |
 | `GET /activity/query` | probed 2026-12-11, read only, US region |
 | `POST /activity/detail/query` (query params labelId, sportType) | probed 2026-12-11, read only, US region; reply is gzip-compressed; GET and a JSON body both return error 1001; `lapList` is groups with `lapItemList`; `summary` has no `labelId` |
 | `POST /activity/detail/download` then GET fileUrl (no token) | probed 2026-12-11, read only: FIT and GPX bytes downloaded (starting with the expected FIT header and `<?xml`) |
 | `GET /dashboard/query` | probed 2026-12-11, read only, US region; HRV, rhr and lthr live under `summaryInfo`; no race predictions in this reply |
-| `GET /analyse/dayDetail/query` | probed 2026-12-11, read only, US region (30 days returned data); the 168-day chunk size is still a guess |
+| `GET /analyse/dayDetail/query` | probed 2026-12-11, read only, US region (30 days and a 200-day range split in chunks both returned data); the 168-day chunk size itself is not proven as COROS's limit |
 | `GET /analyse/query` | probed 2026-12-11, read only, US region; daily numbers are in the newest entry of `t7dayList`; no top-level VO2max, LTHR or stamina |
 | `POST /training/program/query` | probed 2026-12-11, read only, US region |
 | `GET /training/program/detail?id=` (was guessed as POST; POST returns 1001) | probed 2026-12-11, read only, US region |

@@ -15,7 +15,8 @@ in the plan has been done with a real account. Nothing is released to crates.io.
 | Area | Methods | Kind | Confirmed on real account |
 |------|---------|------|---------------------------|
 | Login | `Coros::builder().login` with bcrypt (default) | write (login) | yes |
-| Login | `LoginMethod::Md5`, `Session::save/load` | write (login) | no |
+| Login | `LoginMethod::Md5` | write (login) | yes (also accepted on the US region) |
+| Login | `Session::save/load` | local file | no real-account check needed |
 | Profile | `profile` | read | yes |
 | Activities | `activities`, `activities_page`, `activity`, `export_url` | read | yes |
 | Activities | `download`, `download_to` | read | yes (FIT and GPX) |
