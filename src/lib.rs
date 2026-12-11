@@ -39,9 +39,10 @@ pub use region::Region;
 pub use session::Session;
 pub use sport::SportType;
 pub use training::{
-    DaySum, DraftStep, Exercise, Plan, PlanDay, PlanDraft, PlanDraftDay, PlanEdit, PlanSummary,
-    PlanSyncState, ScheduleSummary, ScheduledItem, Step, StepEnd, StepKind, TrainSum, WeekSum,
-    Workout, WorkoutDraft, WorkoutEstimate, WorkoutSummary,
+    DaySum, DraftStep, Exercise, ExerciseDraft, ExerciseEdit, Plan, PlanDay, PlanDraft,
+    PlanDraftDay, PlanEdit, PlanSummary, PlanSyncState, ScheduleSummary, ScheduledItem, Step,
+    StepEnd, StepKind, TrainSum, WeekSum, Workout, WorkoutDraft, WorkoutEstimate, WorkoutSummary,
+    MAX_EXERCISE_NAME_CHARS,
 };
 
 #[cfg(feature = "experimental")]
