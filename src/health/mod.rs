@@ -3,11 +3,16 @@
 mod analyse;
 mod daily;
 mod dashboard;
+mod dashboard_detail;
 mod sleep;
 
 pub use analyse::Analyse;
 pub use daily::{DayMetrics, MAX_RANGE_DAYS};
 pub use dashboard::{Dashboard, Hrv, RacePrediction};
+pub use dashboard_detail::{
+    CycleRecordEntry, CycleRecords, DashboardActivity, DashboardDay, DashboardDetail,
+    DashboardSummary,
+};
 pub use sleep::SleepNight;
 
 /// A JSON value as a number: numbers and numeric strings.
