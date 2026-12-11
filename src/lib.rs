@@ -27,7 +27,7 @@ pub use error::{Error, Result};
 pub use health::{Analyse, Dashboard, DayMetrics, Hrv, RacePrediction, SleepNight, MAX_RANGE_DAYS};
 #[doc(hidden)]
 pub use http::{Http, MAX_API_BYTES, MAX_DOWNLOAD_BYTES};
-pub use profile::Profile;
+pub use profile::{HrBoundary, PaceBoundary, PowerBoundary, Profile, Zones};
 pub use region::Region;
 pub use session::Session;
 pub use sport::SportType;

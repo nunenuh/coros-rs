@@ -63,9 +63,9 @@ Every API path found in the COROS Training Hub web app's JavaScript (267 chunks 
 | `/leavingmessage/delete` | not used (team/coach) |
 | `/leavingmessage/list` | not used (team/coach) |
 | `/leavingmessage/listwithoutread` | not used (team/coach) |
-| `/profile/private/query` | not used |
+| `/profile/private/query` | not supported: dashboard and analyse widget layout (`analyseProfileList`, `dashboardProfileList`), no zones |
 | `/profile/private/save` | not used |
-| `/profile/public/query` | not used |
+| `/profile/public/query` | not supported: returned no data on a real account (the web app uses it as an activity category list) |
 | `/share/query` | not used |
 | `/share/user/query` | not used |
 | `/team/apply` | not used (team/coach) |

@@ -16,7 +16,7 @@ intends, not that COROS accepts it. Anything marked "no" below may have wrong pa
 | Login | `Coros::builder().login` with bcrypt (default) | write (login) | yes |
 | Login | `LoginMethod::Md5` | write (login) | yes (also accepted on the US region) |
 | Login | `Session::save/load` | local file | no real-account check needed |
-| Profile | `profile` | read | yes |
+| Profile | `profile` (typed `zones`: LTHR, max-HR and resting-HR zones, threshold pace and pace zones, FTP and power zones) | read | yes (6 LTHR, 6 max-HR, 6 resting-HR, 7 pace and 7 power boundaries on a US account; whether an entry is a zone's lower or upper edge is not confirmed) |
 | Activities | `activities`, `activities_page`, `activity`, `export_url` | read | yes |
 | Activities | `download`, `download_to` | read | yes (FIT and GPX) |
 | Activities | `upload_fit`, `upload_fit_file` | write; STS credentials, a zip, a signed S3 PUT, then `POST /activity/fit/import`; US region only (EU and CN hosts are refused) | yes: a synthetic FIT became an activity on a real US account and was deleted again |

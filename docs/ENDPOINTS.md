@@ -35,3 +35,11 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 |---|---|
 | `POST https://api.coros.com/coros/user/login` | confirmed (US). Body: `account` and `pwd` (MD5 of the password) each XORed with the 16-digit `appKey`, AES-128-CBC (IV `weloop3_2015_03#`, PKCS7), base64, plus `\n`; `accountType` 2, `clientType` 1, `region`; headers `yfheader` (app version, device), `user-agent: okhttp/4.12.0`. Returns `data.accessToken` |
 | `POST /coros/data/statistic/daily` (read) | confirmed (US). Header `accesstoken` alone is enough. Body `{allDeviceSleep:1, dataType:[5], dataVersion:0, startTime, endTime (YYYYMMDD), statisticType:1}`. Reply `data.statisticData.dayDataList[]` with `happenDay`, `performance` (-1 = none) and `sleepData` {totalSleepTime, deepTime, lightTime, eyeTime (REM), wakeTime, shortSleepTime, avg/min/maxHeartRate}, minutes. No bedtime or wake time |
+
+## Profile zones
+
+| Endpoint | Status |
+|---|---|
+| `GET /account/query` -> `data.zoneData` | confirmed (US). `lthr`, `lthrRange [low, high]`, `lthrZone` (6 x `{index, hr, ratio}`), `maxHr`/`maxHrZone` (6), `rhr`/`rhrZone` (6), `ltsp` (threshold pace, s/km), `ltspRange`, `ltspZone` (7 x `{index, pace, ratio}`), `ftp`, `ftpRange`, `cyclePowerZone` (7 x `{index, power, ratio}`); also `hrZoneType`, `maxHr`, `rhr`. Entries are boundaries as sent; lower-versus-upper edge not confirmed |
+| `GET /profile/private/query` | confirmed (US): display layout only (`analyseProfileList`, `dashboardProfileList`, `activityProfileList`, `activityDetailLapList`: lists of `{type, display, orderOfDisplay, orderOfDefault}`); no zones |
+| `GET /profile/public/query` | confirmed (US): empty `data` |
