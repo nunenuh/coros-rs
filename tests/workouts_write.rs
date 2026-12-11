@@ -311,3 +311,131 @@ async fn step_kinds_map_to_their_codes() {
         ]
     );
 }
+
+mod copy_estimate {
+    use chrono::NaiveDate;
+    use coros::{Coros, Error, Region, Session};
+    use serde_json::{json, Value};
+    use wiremock::matchers::{method, path, query_param};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
+
+    fn client(s: &MockServer) -> Coros {
+        Coros::builder()
+            .region(Region::Custom(s.uri().parse().unwrap()))
+            .session(Session::new("t", "u7"))
+            .build()
+            .unwrap()
+    }
+
+    fn ok(data: Value) -> ResponseTemplate {
+        ResponseTemplate::new(200).set_body_json(json!({"result": "0000", "data": data}))
+    }
+
+    async fn program(s: &MockServer) {
+        Mock::given(method("GET"))
+            .and(path("/training/program/detail"))
+            .and(query_param("id", "w1"))
+            .respond_with(ok(json!({"id": "w1", "name": "Old", "pbVersion": 4,
+                                    "exercises": [{"sortNo": 1}]})))
+            .mount(s)
+            .await;
+    }
+
+    async fn sent(s: &MockServer, p: &str) -> Value {
+        let reqs = s.received_requests().await.unwrap();
+        let r = reqs.iter().find(|r| r.url.path() == p).expect("request");
+        serde_json::from_slice(&r.body).unwrap()
+    }
+
+    #[tokio::test]
+    async fn copy_sends_the_program_with_the_new_name() {
+        let s = MockServer::start().await;
+        program(&s).await;
+        Mock::given(method("POST"))
+            .and(path("/training/program/copy"))
+            .and(query_param("id", "w1"))
+            .and(query_param("region", "1"))
+            .respond_with(ok(json!({"id": "w2"})))
+            .expect(1)
+            .mount(&s)
+            .await;
+        let id = client(&s).copy_workout("w1", " Copy ").await.unwrap();
+        assert_eq!(id, "w2");
+        let b = sent(&s, "/training/program/copy").await;
+        assert_eq!(b["name"], "Copy");
+        assert_eq!(b["exercises"][0]["sortNo"], 1);
+    }
+
+    #[tokio::test]
+    async fn copy_accepts_a_plain_id_reply() {
+        let s = MockServer::start().await;
+        program(&s).await;
+        Mock::given(method("POST"))
+            .and(path("/training/program/copy"))
+            .respond_with(ok(json!("w9")))
+            .mount(&s)
+            .await;
+        assert_eq!(client(&s).copy_workout("w1", "x").await.unwrap(), "w9");
+    }
+
+    #[tokio::test]
+    async fn estimate_sends_entity_and_program_and_reads_the_totals() {
+        let s = MockServer::start().await;
+        program(&s).await;
+        Mock::given(method("POST"))
+            .and(path("/training/program/estimate"))
+            .respond_with(ok(json!({"distance": 1000, "distanceDisplayUnit": 1,
+                "duration": 600, "trainingLoad": 40, "sets": 1, "pitch": 0,
+                "currentDaySum": {"trainingLoad": 40}})))
+            .expect(1)
+            .mount(&s)
+            .await;
+        let day = NaiveDate::from_ymd_opt(2030, 5, 6).unwrap();
+        let e = client(&s).estimate_workout("w1", day).await.unwrap();
+        assert_eq!(e.distance, Some(1000.0));
+        assert_eq!(e.duration_s, Some(600.0));
+        assert_eq!(e.training_load, Some(40.0));
+        assert_eq!(e.distance_display_unit, Some(1));
+        assert_eq!(e.raw["currentDaySum"]["trainingLoad"], 40);
+        let b = sent(&s, "/training/program/estimate").await;
+        assert_eq!(b["entity"]["happenDay"], "20300506");
+        assert_eq!(b["program"]["id"], "w1");
+    }
+
+    #[tokio::test]
+    async fn bad_input_makes_no_request() {
+        let s = MockServer::start().await;
+        let c = client(&s);
+        let day = NaiveDate::from_ymd_opt(2030, 5, 6).unwrap();
+        for name in ["", "  "] {
+            assert!(matches!(
+                c.copy_workout("w1", name).await,
+                Err(Error::InvalidInput(_))
+            ));
+        }
+        assert!(matches!(
+            c.copy_workout("../x", "ok").await,
+            Err(Error::InvalidInput(_))
+        ));
+        assert!(matches!(
+            c.estimate_workout("", day).await,
+            Err(Error::InvalidInput(_))
+        ));
+        assert!(s.received_requests().await.unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn rejection_comes_back_as_api() {
+        let s = MockServer::start().await;
+        program(&s).await;
+        Mock::given(method("POST"))
+            .and(path("/training/program/copy"))
+            .respond_with(
+                ResponseTemplate::new(200).set_body_json(json!({"result": "1001", "message": "x"})),
+            )
+            .mount(&s)
+            .await;
+        let e = client(&s).copy_workout("w1", "x").await.unwrap_err();
+        assert!(matches!(e, Error::Api { .. }), "{e:?}");
+    }
+}

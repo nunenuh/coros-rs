@@ -308,3 +308,88 @@ impl Coros {
         Ok(())
     }
 }
+
+/// The day totals the web app shows for a workout placed on a day
+/// (`POST /training/program/estimate`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct WorkoutEstimate {
+    /// Distance as sent. It looks like centimetres, as in workout drafts (1 051 213 for a 58 minute
+    /// workout); `distance_display_unit` is the web app's display unit code.
+    pub distance: Option<f64>,
+    /// Display unit code of the distance.
+    pub distance_display_unit: Option<i64>,
+    /// Duration in seconds.
+    pub duration_s: Option<f64>,
+    /// Training load.
+    pub training_load: Option<f64>,
+    /// Sets.
+    pub sets: Option<f64>,
+    /// Pitch (swim), as sent.
+    pub pitch: Option<f64>,
+    /// The whole reply, unchanged (it also holds the day's sum).
+    pub raw: Value,
+}
+
+impl Coros {
+    /// Copy a saved workout under a new name with COROS's own copy call
+    /// (`POST /training/program/copy`, query `id` and `region`, body the program as read).
+    /// Returns the new id.
+    pub async fn copy_workout(&self, id: &str, new_name: &str) -> Result<String> {
+        super::check_id(id)?;
+        if new_name.trim().is_empty() {
+            return Err(Error::InvalidInput("name is empty".into()));
+        }
+        let mut program = self.program(id).await?;
+        program["name"] = json!(new_name.trim());
+        let q = [
+            ("id", id.to_string()),
+            ("region", self.region_id().to_string()),
+        ];
+        let reply: Value = self
+            .post_json_query("/training/program/copy", &q, &program)
+            .await?;
+        text(Some(&reply))
+            .or_else(|| text(reply.get("id")))
+            .or_else(|| text(reply.get("value").and_then(|v| v.get("id"))))
+            .ok_or_else(|| Error::Api {
+                code: "no-id".into(),
+                message: "copy returned no workout id".into(),
+            })
+    }
+
+    /// What COROS estimates for a saved workout placed on `day`
+    /// (`POST /training/program/estimate`, body `{entity, program}`). Nothing is saved.
+    pub async fn estimate_workout(
+        &self,
+        id: &str,
+        day: chrono::NaiveDate,
+    ) -> Result<WorkoutEstimate> {
+        super::check_id(id)?;
+        let mut program = self.program(id).await?;
+        program["idInPlan"] = json!(1);
+        let entity = json!({
+            "happenDay": super::schedule_write::day_int(day).to_string(),
+            "idInPlan": 1,
+            "sortNo": 0,
+            "dayNo": 0,
+            "sortNoInPlan": 0,
+            "sortNoInSchedule": 0,
+        });
+        let raw: Value = self
+            .post_json(
+                "/training/program/estimate",
+                &json!({"entity": entity, "program": program}),
+            )
+            .await?;
+        let num = |k: &str| raw.get(k).and_then(crate::health::as_num);
+        Ok(WorkoutEstimate {
+            distance: num("distance"),
+            distance_display_unit: num("distanceDisplayUnit").map(|n| n as i64),
+            duration_s: num("duration"),
+            training_load: num("trainingLoad"),
+            sets: num("sets"),
+            pitch: num("pitch"),
+            raw,
+        })
+    }
+}

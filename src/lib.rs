@@ -40,7 +40,8 @@ pub use session::Session;
 pub use sport::SportType;
 pub use training::{
     DraftStep, Exercise, Plan, PlanDay, PlanDraft, PlanDraftDay, PlanEdit, PlanSummary,
-    PlanSyncState, ScheduledItem, Step, StepEnd, StepKind, Workout, WorkoutDraft, WorkoutSummary,
+    PlanSyncState, ScheduledItem, Step, StepEnd, StepKind, Workout, WorkoutDraft, WorkoutEstimate,
+    WorkoutSummary,
 };
 
 #[cfg(feature = "experimental")]
