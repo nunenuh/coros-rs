@@ -32,6 +32,21 @@ async fn main() {
         .unwrap();
     let today = chrono::NaiveDate::from_ymd_opt(2026, 12, 11).unwrap();
     stat("profile", c.profile().await);
+    if let Ok(p) = c.profile().await {
+        let z = &p.zones;
+        println!(
+            "zones: lthr {:?} bpm, {} lthr zones, {} max-hr zones, {} resting-hr zones, threshold pace {:?} s/km, {} pace zones, ftp {:?} W, {} power zones, hr_zone_type {:?}",
+            z.lthr_bpm,
+            z.lthr_zones.len(),
+            z.max_hr_zones.len(),
+            z.resting_hr_zones.len(),
+            z.threshold_pace_sec_per_km,
+            z.pace_zones.len(),
+            z.ftp_watts,
+            z.power_zones.len(),
+            p.hr_zone_type
+        );
+    }
     stat(
         "activities",
         c.activities(&coros::ActivityQuery::default()).await,
