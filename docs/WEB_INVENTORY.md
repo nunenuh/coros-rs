@@ -1,0 +1,140 @@
+# Training Hub web API inventory
+
+Every API path found in the COROS Training Hub web app's JavaScript (267 chunks of coros-traininghub-v2, fetched 2026-12-11). 'used' = called by this crate. Paths built at run time (the crate also uses `/analyse/dayDetail/query` and `/training/schedule/query`) do not appear as literal strings. The phone-app API (`/coros/...` on api.coros.com) is not in the web app and is not listed. Request and response shapes are not in the bundle; each must be checked on a real account.
+
+| Path | Status |
+|---|---|
+| `/account/2fa/disable/confirm` | not used |
+| `/account/2fa/enable/confirm` | not used |
+| `/account/2fa/login/verify` | used |
+| `/account/bind` | not used |
+| `/account/captcha` | used |
+| `/account/captcha/login` | not used |
+| `/account/login` | used |
+| `/account/logout` | not used |
+| `/account/qrcode/auth/get` | not used |
+| `/account/qrcode/get` | not used |
+| `/account/query` | used |
+| `/account/refresh` | not used |
+| `/account/resetPassword` | not used |
+| `/account/resetPassword/v2` | not used |
+| `/account/sendResetPasswordEmail` | not used |
+| `/account/sendResetPasswordEmailV2` | not used |
+| `/account/setclimbconfig` | not used |
+| `/account/update` | not used |
+| `/account/verifyCaptcha` | not used |
+| `/activity/createExportTask` | not used |
+| `/activity/delete` | used |
+| `/activity/detail/download` | used |
+| `/activity/detail/filter` | not used |
+| `/activity/detail/frequency/query` | not used |
+| `/activity/detail/query` | used |
+| `/activity/detail/team/filter` | not used (team/coach) |
+| `/activity/detail/team/frequency/query` | not used (team/coach) |
+| `/activity/detail/team/query` | not used (team/coach) |
+| `/activity/fit/deleteSportImport` | not used |
+| `/activity/fit/getImportSportList` | not used |
+| `/activity/fit/import` | used |
+| `/activity/query` | used |
+| `/activity/team/query` | not used (team/coach) |
+| `/activity/update` | not used |
+| `/analyse/query` | used |
+| `/api/proxy/faq/pumpUpload` | not used |
+| `/api/proxy/maintenance` | not used |
+| `/api/proxy/oss/sts` | used |
+| `/catch/delete` | not used (team/coach) |
+| `/catch/query` | not used (team/coach) |
+| `/catch/save` | not used (team/coach) |
+| `/catch/update` | not used (team/coach) |
+| `/coros/getTraininghubCoachAccessState` | not used (team/coach) |
+| `/coros/submitTraininghubCoachAccess` | not used (team/coach) |
+| `/dashboard/detail/query` | not used |
+| `/dashboard/detail/team/query` | not used (team/coach) |
+| `/dashboard/query` | used |
+| `/dashboard/queryCycleRecord` | not used |
+| `/dashboard/team/query` | not used (team/coach) |
+| `/dashboard/team/queryCycleRecord` | not used (team/coach) |
+| `/genericmessage/countAll` | not used |
+| `/genericmessage/delete` | not used |
+| `/genericmessage/querybygroup` | not used |
+| `/genericmessage/setread` | not used |
+| `/leavingmessage/add` | not used (team/coach) |
+| `/leavingmessage/board/view` | not used (team/coach) |
+| `/leavingmessage/delete` | not used (team/coach) |
+| `/leavingmessage/list` | not used (team/coach) |
+| `/leavingmessage/listwithoutread` | not used (team/coach) |
+| `/profile/private/query` | not used |
+| `/profile/private/save` | not used |
+| `/profile/public/query` | not used |
+| `/share/query` | not used |
+| `/share/user/query` | not used |
+| `/team/apply` | not used (team/coach) |
+| `/team/approve` | not used (team/coach) |
+| `/team/competition/add` | not used (team/coach) |
+| `/team/competition/delete` | not used (team/coach) |
+| `/team/competition/fish` | not used (team/coach) |
+| `/team/competition/getTrack` | not used (team/coach) |
+| `/team/competition/getTrack/share` | not used (team/coach) |
+| `/team/competition/getUserInfo` | not used (team/coach) |
+| `/team/competition/importTrack` | not used (team/coach) |
+| `/team/competition/query` | not used (team/coach) |
+| `/team/competition/queryDetail/share` | not used (team/coach) |
+| `/team/competition/realtimeboard` | not used (team/coach) |
+| `/team/competition/realtimeboard/share` | not used (team/coach) |
+| `/team/competition/setUserInfo` | not used (team/coach) |
+| `/team/competition/update` | not used (team/coach) |
+| `/team/competition/userdata/update` | not used (team/coach) |
+| `/team/dissolve` | not used (team/coach) |
+| `/team/group/add` | not used (team/coach) |
+| `/team/group/adduser` | not used (team/coach) |
+| `/team/group/delete` | not used (team/coach) |
+| `/team/group/deleteuser` | not used (team/coach) |
+| `/team/group/query` | not used (team/coach) |
+| `/team/group/update` | not used (team/coach) |
+| `/team/info` | not used (team/coach) |
+| `/team/mailinvite` | not used (team/coach) |
+| `/team/save` | not used (team/coach) |
+| `/team/update` | not used (team/coach) |
+| `/team/user/data` | not used (team/coach) |
+| `/team/user/delete` | not used (team/coach) |
+| `/team/user/detail` | not used (team/coach) |
+| `/team/user/export` | not used (team/coach) |
+| `/team/user/forgroup` | not used (team/coach) |
+| `/team/user/info` | not used (team/coach) |
+| `/team/user/permission` | not used (team/coach) |
+| `/team/user/quit` | not used (team/coach) |
+| `/team/user/save` | not used (team/coach) |
+| `/team/user/search` | not used (team/coach) |
+| `/team/user/teamlist` | not used (team/coach) |
+| `/training/exercise/add` | not used |
+| `/training/exercise/delete` | not used |
+| `/training/exercise/query` | used |
+| `/training/exercise/update` | not used |
+| `/training/plan/add` | used |
+| `/training/plan/copy` | not used |
+| `/training/plan/delete` | used |
+| `/training/plan/detail` | used |
+| `/training/plan/executinguser` | not used (team/coach) |
+| `/training/plan/query` | used |
+| `/training/plan/sync` | not used |
+| `/training/plan/syncstatus` | not used |
+| `/training/plan/update` | not used |
+| `/training/program/add` | used |
+| `/training/program/calculate` | used |
+| `/training/program/copy` | not used |
+| `/training/program/delete` | used |
+| `/training/program/detail` | used |
+| `/training/program/estimate` | not used |
+| `/training/program/query` | used |
+| `/training/program/update` | used |
+| `/training/schedule/copyWeek` | not used |
+| `/training/schedule/deleteWeek` | not used |
+| `/training/schedule/executeSubPlan` | not used |
+| `/training/schedule/querysum` | not used |
+| `/training/schedule/quitSubPlan` | not used |
+| `/training/schedule/teamexecuteplan` | not used (team/coach) |
+| `/training/schedule/teamexecuteprogram` | not used (team/coach) |
+| `/training/schedule/update` | used |
+| `/user/delete` | not used |
+| `/user/query` | not used |
+| `/user/save` | not used |
