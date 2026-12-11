@@ -7,21 +7,23 @@ A Rust client for COROS Training Hub (login, activities, FIT download, health an
 
 ## Status
 
-**Research only.** Every endpoint, parameter and reply shape here comes from reading other people's
-code and notes; none of it has been run against a real COROS account. Each request is pinned by
+**Mostly research.** Endpoints, parameters and reply shapes come from reading other people's code and notes. On 2026-12-11 the read methods marked "yes" below were run once against a real US-region account (reads only, nothing written). Everything else, every write included, has never run against COROS. Each request is pinned by
 tests against a fake server (no test calls the real COROS), which proves the client does what it
 intends, not that COROS accepts it. Expect wrong paths, parameters and shapes until the probe run
 in the plan has been done with a real account. Nothing is released to crates.io.
 
 | Area | Methods | Kind | Confirmed on real account |
 |------|---------|------|---------------------------|
-| Login | `Coros::builder().login`, `LoginMethod::{Bcrypt, Md5}`, `Session::save/load` | write (login) | no |
-| Profile | `profile` | read | no |
-| Activities | `activities`, `activities_page`, `activity`, `export_url`, `download`, `download_to` | read | no |
+| Login | `Coros::builder().login` with bcrypt (default) | write (login) | yes |
+| Login | `LoginMethod::Md5`, `Session::save/load` | write (login) | no |
+| Profile | `profile` | read | yes |
+| Activities | `activities`, `activities_page`, `activity`, `export_url` | read | yes |
+| Activities | `download`, `download_to` | read | URL step yes, file bytes not downloaded |
 | Activities | `upload_fit`, `upload_fit_file` | write; likely incomplete (the reference client stages through a zip and object storage) | no |
 | Activities | `delete_activity` | write, permanent | no |
-| Health | `dashboard`, `daily_metrics`, `analyse` | read | no |
-| Training | `workouts`, `workout`, `plans`, `plan`, `schedule`, `exercises` | read | no |
+| Health | `dashboard`, `daily_metrics`, `analyse` | read | yes (`analyse` only gives the load ratio; no VO2max or LTHR in that reply) |
+| Training | `workouts`, `plans`, `exercises` | read | yes (list calls only) |
+| Training | `workout`, `plan`, `schedule` | read | not checked; the calendar was empty |
 | Training | `create_workout`, `update_workout`, `delete_workout`, `create_plan`, `delete_plan`, `schedule_workout`, `unschedule` | write | no |
 | Two-factor | `begin_login`, `send_code`, `verify` (feature `experimental`) | write (login) | no |
 

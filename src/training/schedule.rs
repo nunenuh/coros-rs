@@ -2,7 +2,7 @@
 
 use super::{list_of, text};
 use crate::health::as_num;
-use crate::{Coros, Error, Result, SportType};
+use crate::{Coros, Error, Result};
 use chrono::{Datelike, NaiveDate};
 use serde_json::Value;
 
@@ -73,14 +73,12 @@ impl Coros {
         Ok(items)
     }
 
-    /// The exercise catalogue for a sport (`POST /training/exercise/query`).
-    pub async fn exercises(&self, sport: SportType) -> Result<Vec<Exercise>> {
-        let data: Value = self
-            .post_json(
-                "/training/exercise/query",
-                &serde_json::json!({"sportType": sport.code()}),
-            )
-            .await?;
+    /// The exercise catalogue, every sport (`GET /training/exercise/query`).
+    ///
+    /// Confirmed on a real account: this is a plain GET and a `sportType` filter
+    /// with COROS's sport codes returned nothing, so filter on `Exercise::raw` instead.
+    pub async fn exercises(&self) -> Result<Vec<Exercise>> {
+        let data: Value = self.get_json("/training/exercise/query", &[]).await?;
         Ok(list_of(&data, &["dataList", "list", "exercises"])
             .iter()
             .filter_map(|e| {

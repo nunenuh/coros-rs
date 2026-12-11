@@ -66,3 +66,17 @@ async fn token_invalid_is_reported() {
         Error::TokenInvalid
     ));
 }
+
+#[tokio::test]
+async fn latest_day_of_t7day_list_supplies_the_load_ratio() {
+    let a = read(json!({
+        "dayList": [{"happenDay": 20261210, "trainingLoad": 10}],
+        "t7dayList": [
+            {"happenDay": 20261209, "trainingLoadRatio": 0.9},
+            {"happenDay": 20261210, "trainingLoadRatio": 1.2}
+        ]
+    }))
+    .await
+    .unwrap();
+    assert_eq!(a.load_ratio, Some(1.2));
+}

@@ -1,7 +1,7 @@
 use chrono::NaiveDate;
-use coros::{Coros, Error, Region, Session, SportType};
+use coros::{Coros, Error, Region, Session};
 use serde_json::{json, Value};
-use wiremock::matchers::{body_partial_json, method, path, query_param};
+use wiremock::matchers::{method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 fn client(s: &MockServer) -> Coros {
@@ -77,18 +77,17 @@ async fn from_after_to_makes_no_request() {
 }
 
 #[tokio::test]
-async fn exercise_catalogue_for_a_sport() {
+async fn exercise_catalogue_is_a_plain_get() {
     let s = MockServer::start().await;
-    Mock::given(method("POST"))
+    Mock::given(method("GET"))
         .and(path("/training/exercise/query"))
-        .and(body_partial_json(json!({"sportType": 402})))
         .respond_with(reply(
             json!([{"id": 11, "name": "Squat"}, {"id": "12", "name": "Lunge"}, {"name": "no id"}]),
         ))
         .expect(1)
         .mount(&s)
         .await;
-    let ex = client(&s).exercises(SportType::Strength).await.unwrap();
+    let ex = client(&s).exercises().await.unwrap();
     assert_eq!(ex.len(), 2);
     assert_eq!(ex[0].id, "11");
     assert_eq!(ex[1].name.as_deref(), Some("Lunge"));
