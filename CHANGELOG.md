@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Hardening: date ranges near the last representable date no longer panic; `upload_fit_file` checks the file size before reading it.
 - Hardening: `Session::save` uses a unique temp file and never overwrites an existing one; file URLs on private, link-local or IPv6 loopback addresses are refused.
 
 ## v0.6.0 - 2026-12-11
