@@ -35,6 +35,7 @@ intends, not that COROS accepts it. Anything marked "no" below may have wrong pa
 | Training | `create_workout`, `update_workout` (from a draft) | write; running workouts only; steps are COROS catalogue exercises (warm-up, interval, cool-down, rest) with a time or distance end and an optional heart-rate range | yes: created, read back, updated and deleted on a real US account |
 | Training | `create_plan`, `delete_plan` | write | yes (library plan only, never activated; cleaned up) |
 | Training | `sync_plan(id)`, `plan_sync_status(task)` | write; re-applies a library plan to the calendar copy that is already running (the web app's "update plan"; it does not send anything to a watch) and reports `Running`, `Done` or another code | partly: on a throwaway plan that was not on the calendar, sync returned a task id and the status was `Done` at once, then the plan was deleted. The effect on a running plan was not tried (needs `executeSubPlan`, step 11) |
+| Training | `copy_plan(id, name)`, `update_plan(id, &PlanEdit)` | write; copy duplicates a saved plan under a new name, update changes its name or overview; both send the plan as the web app's editor reads it | yes: a throwaway plan was copied, the copy renamed and given an overview, both read back, both deleted (plans 2, 4, 2) |
 | Two-factor | `begin_login`, `send_code`, `verify` (feature `experimental`) | write (login) | no |
 
 Login sends bcrypt `p1`/`p2` by default (what the production web client sends); `LoginMethod::Md5`
