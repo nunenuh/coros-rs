@@ -5,6 +5,7 @@
 [![CI](https://github.com/nunenuh/coros-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/nunenuh/coros-rs/actions/workflows/ci.yml)
 [![MSRV](https://img.shields.io/badge/MSRV-1.88-blue)](Cargo.toml)
 [![License: MIT](https://img.shields.io/crates/l/coros.svg)](LICENSE)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nunenuh/coros-rs/badge)](https://scorecard.dev/viewer/?uri=github.com/nunenuh/coros-rs)
 
 > **Unofficial.** Not affiliated with, endorsed by, or supported by COROS.
 > It talks to undocumented endpoints that COROS can change at any time.
@@ -55,6 +56,33 @@ is opt-in and there is no automatic fallback. Writes need your explicit decision
 method docs first.
 
 Release check, 2026-12-11 (1.0.0): every example in `examples/` that has a "yes" row above was run again on the real US account (`typed_check`, `sleep_check`, `write_check`, `upload_check`, `draft_check`, `draft_sports_check`, `streams_check`, `import_check`, `plan_sync_check`, `plan_copy_check`, `workout_copy_check`, `schedule_extras_check`, `exercise_check`, `messages_check`, `session_check`). All passed, and each write example left the account as it found it, except that `upload_check` leaves three finished import-queue records (file `coros-rs-check.fit`) that only `delete_import` can remove. The account has no notifications, so message fields stay unconfirmed. `export_check` was not re-run (it sends an e-mail).
+
+## How this is checked
+
+Only checks that exist and run are listed here.
+
+| Check | What it does | Where |
+|---|---|---|
+| Tests on three systems | Every method is tested for its verb, path, query, body, error and empty answer against a fake server (no test calls the real COROS), on Ubuntu, macOS and Windows, with and without all features | [CI](https://github.com/nunenuh/coros-rs/actions/workflows/ci.yml) |
+| A real account | The examples in `examples/` were run against a real US account on 2026-12-11; each write creates a throwaway object and deletes it. What ran and what it touched: [docs/real-account.md](docs/real-account.md) | `examples/` |
+| Coverage | `cargo llvm-cov`: 95.4% of lines on 2026-12-12; CI fails below 90% | CI job `coverage` |
+| Lints | `cargo fmt`, clippy `pedantic` with warnings as errors, `rustdoc` warnings as errors, `unsafe_code = "forbid"`, `missing_docs` | CI, `[lints]` in `Cargo.toml` |
+| Dependencies | `cargo deny` (advisories, licences, bans, sources), `cargo machete`, Dependabot for cargo and Actions. One advisory is accepted by ID with a review date (chrono, see [stability](docs/stability.md)) | [`deny.toml`](deny.toml) |
+| API compatibility | `cargo semver-checks` against the latest crates.io release on every change | CI job `semver` |
+| Minimum Rust version | Builds on Rust 1.88 with the committed `Cargo.lock` and with a freshly resolved one | CI |
+| Packaging | `cargo package --locked` on every change; a weekly run catches a dependency that breaks without a commit | CI |
+| Code scanning | CodeQL for Rust on push, pull request and weekly | [CodeQL](https://github.com/nunenuh/coros-rs/actions/workflows/codeql.yml) |
+| OpenSSF Scorecard | An outside scorer of supply-chain practice, run weekly and on every push to `main`: **6.8 of 10 on 2026-12-11**. Full marks for pinned dependencies, token permissions, dangerous workflows, security policy, licence, update tool and CI tests. Zero for code review (one maintainer), "maintained" (the repository is under 90 days old), fuzzing and the OpenSSF badge; partial for branch protection (no approval is required with one maintainer), SAST and vulnerabilities (the accepted chrono advisory) | [scorecard.dev](https://scorecard.dev/viewer/?uri=github.com/nunenuh/coros-rs) |
+| Supply chain | Actions pinned by commit SHA, read-only workflow permissions, branch ruleset on `main`, private vulnerability reporting | [SECURITY.md](SECURITY.md) |
+
+What is **not** checked, said plainly:
+
+- **Two-factor and other logins** have never run on a real account: [v1.0.0 step 14/21: Two-factor and other login methods](https://github.com/nunenuh/coros-rs/issues/91).
+- **EU and CN regions** have never run on a real account: [v1.1.0: EU and CN regions](https://github.com/nunenuh/coros-rs/issues/96).
+- **The phone-app API** is known only for sleep: [v1.1.0: Phone-app API inventory](https://github.com/nunenuh/coros-rs/issues/97).
+- **Message fields**: the account had no notifications, so `messages` was read but its fields are unconfirmed.
+- **Strength load, bike power or speed targets and swim workouts** are not supported.
+- **COROS can change an endpoint at any time**, and this crate does nothing to hide that it is not the COROS web app.
 
 ## Documentation
 

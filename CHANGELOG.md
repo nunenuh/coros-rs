@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- README: a "How this is checked" table (only checks that run), the first OpenSSF Scorecard result (6.8 of 10) with the reason for each low check, and a plain list of what is not checked.
 - An OpenSSF Scorecard workflow runs weekly and on every push to `main`.
 - Docs: `docs/guide.md` (also the docs.rs front page, compiled by `cargo test --doc`), `stability.md`, `faq.md`, `architecture.md`, `real-account.md` and an index.
 - `Cargo.toml` now forbids `unsafe_code`, warns on `missing_docs` and enables clippy `pedantic`; every allowed lint has its reason written beside it. `Debug` output of `Session` and `CorosBuilder` now ends with `..` to show hidden fields. No change to the API (semver-checks passes).
