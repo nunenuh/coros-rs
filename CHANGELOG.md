@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## v1.0.1
+**No change to the public API** (`cargo semver-checks` passes against 1.0.0). This release is about trust: lints, checks, docs and release process.
+
+What changed for users: `unsafe` is forbidden and clippy `pedantic` is on; the README has badges, a first program that is compiled by the tests and a "How this is checked" table with the OpenSSF Scorecard result (6.8 of 10); the docs.rs front page is the guide; `docs/` has a guide, stability policy, FAQ, architecture and the real-account record; `Debug` of `Session` and `CorosBuilder` shows that fields are hidden. For contributors: CI runs tests on three systems, `cargo deny`, `cargo machete`, coverage (95.4%), `cargo semver-checks`, CodeQL and a weekly schedule; actions are pinned by commit SHA; `main` is protected; security policy, contributing guide and issue forms exist; a tag-driven release workflow exists (publishing through it waits for the owner's crates.io trusted-publisher setting, so this release was published by hand).
+
+Details:
 - README: a "How this is checked" table (only checks that run), the first OpenSSF Scorecard result (6.8 of 10) with the reason for each low check, and a plain list of what is not checked.
 - An OpenSSF Scorecard workflow runs weekly and on every push to `main`.
 - Docs: `docs/guide.md` (also the docs.rs front page, compiled by `cargo test --doc`), `stability.md`, `faq.md`, `architecture.md`, `real-account.md` and an index.
