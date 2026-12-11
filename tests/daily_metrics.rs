@@ -149,3 +149,24 @@ async fn rows_without_a_valid_date_are_skipped() {
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].date, d(2026, 1, 2));
 }
+
+#[tokio::test]
+async fn a_range_ending_at_the_last_representable_date_does_not_panic() {
+    let s = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/analyse/dayDetail/query"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_json(json!({"result":"0000","data":{"dayList":[]}})),
+        )
+        .mount(&s)
+        .await;
+    let c = Coros::builder()
+        .region(Region::Custom(s.uri().parse().unwrap()))
+        .session(Session::new("t", "u"))
+        .build()
+        .unwrap();
+    let to = NaiveDate::MAX;
+    let from = to - Duration::days(3);
+    let _ = c.daily_metrics(from, to).await;
+}

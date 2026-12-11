@@ -38,6 +38,11 @@ impl Coros {
             .file_name()
             .and_then(|n| n.to_str())
             .ok_or_else(|| Error::InvalidInput("path has no usable file name".into()))?;
+        if std::fs::metadata(path)?.len() > MAX_FIT_BYTES as u64 {
+            return Err(Error::InvalidInput(format!(
+                "file is larger than {MAX_FIT_BYTES} bytes"
+            )));
+        }
         let bytes = std::fs::read(path)?;
         self.upload_fit(name, bytes).await
     }

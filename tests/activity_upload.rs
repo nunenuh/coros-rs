@@ -164,3 +164,22 @@ async fn a_path_without_a_file_name_is_refused() {
     let e = client(&s).upload_fit_file("..").await.unwrap_err();
     assert!(matches!(e, Error::InvalidInput(_)), "{e:?}");
 }
+
+#[tokio::test]
+async fn an_oversized_file_is_refused_before_it_is_read() {
+    let s = MockServer::start().await;
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("big.fit");
+    let f = std::fs::File::create(&p).unwrap();
+    f.set_len(coros::MAX_FIT_BYTES as u64 + 1).unwrap();
+    let e = Coros::builder()
+        .region(Region::Custom(s.uri().parse().unwrap()))
+        .session(Session::new("t", "u"))
+        .build()
+        .unwrap()
+        .upload_fit_file(&p)
+        .await
+        .unwrap_err();
+    assert!(matches!(e, Error::InvalidInput(_)), "{e:?}");
+    assert!(s.received_requests().await.unwrap().is_empty());
+}

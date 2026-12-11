@@ -34,7 +34,9 @@ impl Coros {
         let mut rows: BTreeMap<NaiveDate, DayMetrics> = BTreeMap::new();
         let mut start = from;
         while start <= to {
-            let end = (start + Duration::days(MAX_RANGE_DAYS - 1)).min(to);
+            let end = start
+                .checked_add_signed(Duration::days(MAX_RANGE_DAYS - 1))
+                .map_or(to, |e| e.min(to));
             let q = [
                 ("startDay", day_int(start).to_string()),
                 ("endDay", day_int(end).to_string()),
@@ -47,7 +49,10 @@ impl Coros {
                     }
                 }
             }
-            start = end + Duration::days(1);
+            match end.checked_add_signed(Duration::days(1)) {
+                Some(next) => start = next,
+                None => break,
+            }
         }
         Ok(rows.into_values().collect())
     }
