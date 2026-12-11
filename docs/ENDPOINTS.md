@@ -11,6 +11,8 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | sport codes 100-104,200,201,300,301,402,10000 | research |
 | `GET /activity/query` | probed 2026-12-11, read only, US region |
 | `POST /activity/detail/query` (query params labelId, sportType) | probed 2026-12-11, read only, US region; reply is gzip-compressed; GET and a JSON body both return error 1001; `lapList` is groups with `lapItemList`; `summary` has no `labelId` |
+| `POST /activity/detail/frequency/query` (query params labelId, sportType, screenW, screenH, level empty, optional startTimestamp/endTimestamp in centiseconds; empty body) | confirmed (US): `{frequencyList, level}`; points `{timestamp (cs), distance (cm), gpsLat, gpsLon (degrees x 1e7), heart, heartLevel, level}`; a 2000-sample window returns 2001 points. The detail reply already holds the same `frequencyList` |
+| `GET /activity/detail/filter` (query labelId, sportType, startTimestamp, endTimestamp in seconds) | confirmed (US): `lapInfo` with `elevGain`, `totalDescent`, `np`, `pitchIndex`, `routeIndex`, `sportStage`, `stageIndex` |
 | `POST /activity/detail/download` then GET fileUrl (no token) | probed 2026-12-11, read only: FIT and GPX bytes downloaded (starting with the expected FIT header and `<?xml`) |
 | `GET /dashboard/query` | probed 2026-12-11, read only, US region; HRV, rhr and lthr live under `summaryInfo`; no race predictions in this reply |
 | `GET /analyse/dayDetail/query` | probed 2026-12-11, read only, US region (30 days and a 200-day range split in chunks both returned data); the 168-day chunk size itself is not proven as COROS's limit |

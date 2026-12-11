@@ -20,7 +20,8 @@ pub(crate) mod training;
 
 pub(crate) use activity::MAX_PAGES;
 pub use activity::{
-    ActivityDetail, ActivityQuery, ActivitySummary, FileType, Lap, Page, MAX_FIT_BYTES,
+    ActivityDetail, ActivityQuery, ActivityStreams, ActivitySummary, FileType, Lap, Page,
+    StreamPoint, WindowStats, MAX_FIT_BYTES,
 };
 pub use auth::LoginMethod;
 pub use client::{Coros, CorosBuilder};
