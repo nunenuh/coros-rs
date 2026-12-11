@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.0 - 2026-12-11
+- `create_workout` and `update_workout` from a `WorkoutDraft` now work and are confirmed on a real US account (create, read back, update, delete). The old body was rejected (1001) because it used the activity sport code and no catalogue exercises. Steps are now built from COROS's catalogue exercises: time end in seconds, distance end in metres (sent as centimetres), heart-rate range in bpm (sent as bpm x 1000), no automatic rest between steps. `update_workout` now reads the saved program and replaces only its name and steps.
+- Breaking: drafts are accepted for `SportType::Run` only (other sports return `InvalidInput`); a step may last at most 24 hours or 1000 km.
+- New `examples/draft_check` runs the cycle and cleans up (needs `COROS_ALLOW_WRITES=1`).
+
 ## v0.8.0 - 2026-12-11
 - `Coros::sleep(from, to)` returns sleep stages per night (`SleepNight`) from the phone-app API (`api.coros.com`, `apieu.coros.com`, `apicn.coros.com`), with its own login (AES-encrypted account and MD5 password, as the phone app sends). Needs the account and password on the client. Confirmed on a real US account; EU and CN hosts follow the same pattern but are untested. Request shape credit: the open-source `coros-mcp` project. Adds `aes` and `cbc`.
 

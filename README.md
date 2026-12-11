@@ -26,7 +26,7 @@ intends, not that COROS accepts it. Anything marked "no" below may have wrong pa
 | Training | `workouts`, `workout`, `plans`, `plan`, `exercises` | read | yes (`PlanDay::workout_id` is empty on real data) |
 | Training | `schedule` | read | yes |
 | Training | `duplicate_workout`, `rename_workout`, `delete_workout`, `schedule_workout`, `unschedule` | write | yes (run with `examples/write_check`; cleaned up, library and calendar back to start) |
-| Training | `create_workout`, `update_workout` (from a draft) | write | tried: rejected with 1001, nothing created; use `duplicate_workout` |
+| Training | `create_workout`, `update_workout` (from a draft) | write; running workouts only; steps are COROS catalogue exercises (warm-up, interval, cool-down, rest) with a time or distance end and an optional heart-rate range | yes: created, read back, updated and deleted on a real US account |
 | Training | `create_plan`, `delete_plan` | write | yes (library plan only, never activated; cleaned up) |
 | Two-factor | `begin_login`, `send_code`, `verify` (feature `experimental`) | write (login) | no |
 
@@ -37,7 +37,7 @@ method docs first.
 ## Install
 
 ```toml
-coros = "0.8"
+coros = "0.9"
 ```
 
 ## License
