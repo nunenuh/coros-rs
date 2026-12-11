@@ -26,7 +26,7 @@ base64 = "0.22"
 sha2 = "0.10"
 hmac = "0.12"
 aes = "0.8"
-cbc = { version = "0.1", features = ["alloc"] }
+cbc = { version = "0.2", features = ["alloc"] }
 bcrypt = "0.17"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 tokio = { version = "1", features = ["time"] }
