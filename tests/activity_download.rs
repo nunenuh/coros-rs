@@ -177,3 +177,24 @@ async fn broken_stream_leaves_no_file() {
     assert!(!p.exists());
     assert_eq!(std::fs::read_dir(d.path()).unwrap().count(), 0);
 }
+
+#[tokio::test]
+async fn file_urls_pointing_at_private_addresses_are_refused() {
+    for url in [
+        "https://169.254.169.254/latest/meta-data",
+        "https://10.0.0.5/x",
+        "https://192.168.1.1/x",
+        "https://172.16.0.1/x",
+        "https://[::1]/x",
+        "https://[fd00::1]/x",
+        "https://0.0.0.0/x",
+    ] {
+        let s = MockServer::start().await;
+        link(&s, url).await;
+        let e = client(&s)
+            .export_url("42", coros::SportType::Run, coros::FileType::Fit)
+            .await
+            .unwrap_err();
+        assert!(matches!(e, coros::Error::InvalidInput(_)), "{url}: {e:?}");
+    }
+}

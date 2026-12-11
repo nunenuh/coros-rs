@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Hardening: `Session::save` uses a unique temp file and never overwrites an existing one; file URLs on private, link-local or IPv6 loopback addresses are refused.
+
 ## v0.6.0 - 2026-12-11
 - Breaking: `delete_activity(label_id, sport)` now takes the sport and uses `GET /activity/delete` (the POST form failed on a real account; the GET form is accepted for an id that does not exist, a real delete was never run).
 - `create_plan` builds the real library-plan body from copies of saved workouts; `create_plan` and `delete_plan` confirmed on a real account and cleaned up.
