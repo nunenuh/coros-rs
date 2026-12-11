@@ -9,7 +9,7 @@ mod workout_write;
 
 pub use plan::{Plan, PlanDay, PlanSummary};
 pub use plan_write::{PlanDraft, PlanDraftDay, PlanEdit, PlanSyncState};
-pub use schedule::{Exercise, ScheduledItem};
+pub use schedule::{DaySum, Exercise, ScheduleSummary, ScheduledItem, TrainSum, WeekSum};
 pub use workout::{Step, Workout, WorkoutSummary};
 pub use workout_write::{DraftStep, StepEnd, StepKind, WorkoutDraft, WorkoutEstimate};
 
