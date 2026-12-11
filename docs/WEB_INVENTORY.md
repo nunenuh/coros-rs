@@ -48,10 +48,10 @@ Every API path found in the COROS Training Hub web app's JavaScript (267 chunks 
 | `/catch/update` | not used (team/coach) |
 | `/coros/getTraininghubCoachAccessState` | not used (team/coach) |
 | `/coros/submitTraininghubCoachAccess` | not used (team/coach) |
-| `/dashboard/detail/query` | not used |
+| `/dashboard/detail/query` | used |
 | `/dashboard/detail/team/query` | not used (team/coach) |
 | `/dashboard/query` | used |
-| `/dashboard/queryCycleRecord` | not used |
+| `/dashboard/queryCycleRecord` | used |
 | `/dashboard/team/query` | not used (team/coach) |
 | `/dashboard/team/queryCycleRecord` | not used (team/coach) |
 | `/genericmessage/countAll` | not used |

@@ -27,6 +27,7 @@ intends, not that COROS accepts it. Anything marked "no" below may have wrong pa
 | Activities | `import_jobs(size)`, `delete_import(id)` | read the FIT import queue (id, status Done/Failed/Other, file name, md5, size); write removes one job record, not the imported activity | yes: 5 jobs read; the 3 failed jobs left by this crate's upload tests were removed (queue 5 to 2). Deleting a job whose activity still exists was not tried |
 | Activities | `delete_activity(label_id, sport)` | write, permanent | yes: `GET /activity/delete` removed a real (synthetic, uploaded) activity; every POST form fails |
 | Health | `dashboard`, `daily_metrics`, `analyse` | read | yes (`analyse` only gives the load ratio; no VO2max or LTHR in that reply) |
+| Health | `dashboard_detail`, `cycle_records` | read; 7 days of training indices and load (`DashboardDay`), a summary block, the week's activities, and personal records per cycle | yes (7 days, 7 activities, 4 cycles with record kinds 13, 101, 102 on a US account). Units of most fields are not documented; kind 101 equals the longest run's distance in metres, the other kinds are not mapped |
 | Health | `sleep(from, to)` | read; phone-app API with its own login (needs the account and password); deep, light, REM, awake, nap and sleep heart rate in minutes and bpm, no bedtime or wake time | yes (US region; 44 nights over 120 days) |
 | Training | `workouts`, `workout`, `plans`, `plan`, `exercises` | read | yes (`PlanDay::workout_id` is empty on real data) |
 | Training | `schedule` | read | yes |

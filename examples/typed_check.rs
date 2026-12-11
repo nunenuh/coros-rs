@@ -57,6 +57,26 @@ async fn main() {
         c.daily_metrics(today - Duration::days(30), today).await,
     );
     stat("analyse", c.analyse().await);
+    stat("dashboard detail", c.dashboard_detail().await);
+    if let Ok(d) = c.dashboard_detail().await {
+        println!(
+            "dashboard detail: {} days, {} activities, summary {}, last day ati {:?} cti {:?}",
+            d.days.len(),
+            d.activities.len(),
+            d.summary.is_some(),
+            d.days.last().and_then(|x| x.ati),
+            d.days.last().and_then(|x| x.cti)
+        );
+    }
+    stat("cycle records", c.cycle_records().await);
+    if let Ok(r) = c.cycle_records().await {
+        println!(
+            "cycle records: {} cycles, kinds {:?}",
+            r.len(),
+            r.first()
+                .map(|c| c.records.iter().map(|e| e.kind).collect::<Vec<_>>())
+        );
+    }
     stat("workouts", c.workouts().await);
     stat("plans", c.plans().await);
     stat(
