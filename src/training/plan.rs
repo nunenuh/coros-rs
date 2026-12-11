@@ -100,7 +100,7 @@ impl Coros {
             )
             .await?;
         Ok(list_of(&data, &["dataList", "planList", "list"])
-            .into_iter()
+            .iter()
             .filter_map(|it| {
                 Some(PlanSummary {
                     id: text(it.get("id"))?,
