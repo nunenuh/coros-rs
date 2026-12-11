@@ -55,7 +55,7 @@ async fn detail_sorts_28_days() {
 #[tokio::test]
 async fn days_without_a_day_number_are_skipped() {
     let s = MockServer::start().await;
-    Mock::given(method("POST"))
+    Mock::given(method("GET"))
         .respond_with(reply(
             json!({"id": 1, "entities": [{"programId": "x"}, {"dayNo": 3}, 5]}),
         ))
@@ -69,7 +69,7 @@ async fn days_without_a_day_number_are_skipped() {
 #[tokio::test]
 async fn empty_plan_has_no_days() {
     let s = MockServer::start().await;
-    Mock::given(method("POST"))
+    Mock::given(method("GET"))
         .respond_with(reply(json!({"id": 1})))
         .mount(&s)
         .await;
