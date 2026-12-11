@@ -5,7 +5,7 @@ use crate::{Coros, Error, Result};
 use chrono::{Datelike, NaiveDate};
 use serde_json::{json, Value};
 
-fn day_int(d: NaiveDate) -> i64 {
+pub(super) fn day_int(d: NaiveDate) -> i64 {
     d.year() as i64 * 10000 + d.month() as i64 * 100 + d.day() as i64
 }
 

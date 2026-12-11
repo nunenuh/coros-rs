@@ -11,7 +11,7 @@ pub use plan::{Plan, PlanDay, PlanSummary};
 pub use plan_write::{PlanDraft, PlanDraftDay, PlanEdit, PlanSyncState};
 pub use schedule::{Exercise, ScheduledItem};
 pub use workout::{Step, Workout, WorkoutSummary};
-pub use workout_write::{DraftStep, StepEnd, StepKind, WorkoutDraft};
+pub use workout_write::{DraftStep, StepEnd, StepKind, WorkoutDraft, WorkoutEstimate};
 
 use crate::{Coros, Error, Result, SportType};
 use serde_json::Value;
