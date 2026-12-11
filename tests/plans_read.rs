@@ -1,6 +1,6 @@
 use coros::{Coros, Error, Region, Session};
 use serde_json::{json, Value};
-use wiremock::matchers::{body_partial_json, method, path};
+use wiremock::matchers::{method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 fn client(s: &MockServer) -> Coros {
@@ -36,9 +36,9 @@ async fn detail_sorts_28_days() {
         .map(|d| json!({"dayNo": d, "programId": format!("w{d}")}))
         .collect();
     days.reverse();
-    Mock::given(method("POST"))
+    Mock::given(method("GET"))
         .and(path("/training/plan/detail"))
-        .and(body_partial_json(json!({"id": "9"})))
+        .and(query_param("id", "9"))
         .respond_with(reply(json!({"id": 9, "name": "4 weeks", "entities": days})))
         .expect(1)
         .mount(&s)
@@ -55,7 +55,7 @@ async fn detail_sorts_28_days() {
 #[tokio::test]
 async fn days_without_a_day_number_are_skipped() {
     let s = MockServer::start().await;
-    Mock::given(method("POST"))
+    Mock::given(method("GET"))
         .respond_with(reply(
             json!({"id": 1, "entities": [{"programId": "x"}, {"dayNo": 3}, 5]}),
         ))
@@ -69,7 +69,7 @@ async fn days_without_a_day_number_are_skipped() {
 #[tokio::test]
 async fn empty_plan_has_no_days() {
     let s = MockServer::start().await;
-    Mock::given(method("POST"))
+    Mock::given(method("GET"))
         .respond_with(reply(json!({"id": 1})))
         .mount(&s)
         .await;

@@ -58,11 +58,11 @@ impl Coros {
             .collect())
     }
 
-    /// One plan (`POST /training/plan/detail`).
+    /// One plan (`GET /training/plan/detail`).
     pub async fn plan(&self, id: &str) -> Result<Plan> {
         super::check_id(id)?;
         let raw: Value = self
-            .post_json("/training/plan/detail", &serde_json::json!({"id": id}))
+            .get_json("/training/plan/detail", &[("id", id.to_string())])
             .await?;
         let mut days: Vec<PlanDay> = list_of(&raw, &["entities", "dayList", "days"])
             .iter()
