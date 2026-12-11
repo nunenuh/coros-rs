@@ -36,7 +36,7 @@ method docs first.
 ## Install
 
 ```toml
-coros = "0.6"
+coros = "0.7"
 ```
 
 ## License
