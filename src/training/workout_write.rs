@@ -6,6 +6,7 @@ use serde_json::{json, Value};
 
 /// What a step is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StepKind {
     /// Warm-up.
     Warmup,
@@ -19,6 +20,7 @@ pub enum StepKind {
 
 /// How a step ends.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub enum StepEnd {
     /// After this many seconds.
     Time(u32),
@@ -439,6 +441,7 @@ impl Coros {
 /// The day totals the web app shows for a workout placed on a day
 /// (`POST /training/program/estimate`).
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct WorkoutEstimate {
     /// Distance as sent. It looks like centimetres, as in workout drafts (1 051 213 for a 58 minute
     /// workout); `distance_display_unit` is the web app's display unit code.

@@ -7,6 +7,7 @@ use serde_json::Value;
 
 /// A plan in the list.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct PlanSummary {
     /// Plan id, kept as text.
     pub id: String,
@@ -18,6 +19,7 @@ pub struct PlanSummary {
 
 /// One scheduled day inside a plan.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct PlanDay {
     /// Days from the plan start (0-based as sent).
     pub offset_day: i64,
@@ -29,6 +31,7 @@ pub struct PlanDay {
 
 /// A plan with its day entries sorted by day.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Plan {
     /// Plan id, kept as text.
     pub id: String,

@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased (toward 1.0.0)
+## v1.0.0
+**What is stable.** The public Rust API of the default features: `Coros`, `CorosBuilder`, `Session`, `Region`, `Error`, and every method and type listed in the README. Output types and enums that can grow are `#[non_exhaustive]`; types you build yourself (drafts, queries, edits) are plain structs. Under semver, 1.x adds but does not break. The `experimental` feature (two-factor login) and the `#[doc(hidden)]` items (`get_json`, `Http`) carry no such promise.
+
+**What is not stable.** COROS's web API is undocumented and unofficial. COROS can change a path, a field or a unit without notice. When that happens a method returns an `Error` (or fields come back empty) and a 1.x release will adapt; that is a fix, not a semver break. Methods marked unconfirmed in the README have not run against real data.
+
+**Not in 1.0.0:** two-factor and other logins (issue 91), EU and CN regions (issue 96), the phone-app API (issue 97). Each needs an account or file only the owner has and stays open.
+
+Changes since 0.9.0:
 - Step 03: `activity_streams` (`POST /activity/detail/frequency/query`, optional centisecond window), `activity_window` (`GET /activity/detail/filter`, seconds) and `ActivityDetail::points()`. Units proven on a real account: timestamp centiseconds, distance centimetres to metres, GPS degrees x 1e7, heart 0 means none.
 - Step 04: `rename_activity` and `update_activity(&ActivityEdit)` (`POST /activity/update`: name as `{type:1, labelId, name}`, feeling and note as `{labelId, feelType, sportNote}`). Confirmed on a synthetic uploaded activity that was then deleted.
 - Step 05: `create_export_task(ExportFileType, email)` (`POST /activity/createExportTask`, body `{fileType: 4 fit / 3 tcx, email}`); COROS e-mails the archive link. Confirmed once to the account's own address. The web app treats `30013` as sent.

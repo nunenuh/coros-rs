@@ -8,6 +8,7 @@ pub const MAX_IMPORT_JOBS: usize = 100;
 
 /// State of an import job.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ImportStatus {
     /// Finished and imported (`2`).
     Done,
@@ -29,6 +30,7 @@ impl ImportStatus {
 
 /// One import job.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct ImportJob {
     /// Job id, kept as text (18 digits do not fit a JSON number exactly).
     pub id: String,

@@ -7,7 +7,7 @@ A Rust client for COROS Training Hub (login, activities, FIT download, health an
 
 ## Status
 
-**Mostly research.** Endpoints, parameters and reply shapes come from reading other people's code and notes. On 2026-12-11 the read methods marked "yes" below were run once against a real US-region account (reads only, nothing written). The workout and calendar writes marked "yes" were run once and cleaned up. Everything else has never run against COROS. Each request is pinned by
+**1.0.0, still unofficial.** The Rust API is stable under semver: no breaking change until 2.0. COROS's own web API is not: it is undocumented and COROS can change or remove an endpoint at any time, and then a method will return an error until a 1.x release adapts to it. Endpoints, parameters and reply shapes come from the Training Hub web app's JavaScript and from probing a real US-region account. Before 1.0.0 (last full run 2026-12-11) the methods marked "yes" below were run against that account; reads touched nothing and writes only touched objects the run created, which were deleted again. Everything marked "no" or "unconfirmed" has never run against COROS, or ran only for part of its fields. Not supported, with the reason, in `docs/WEB_INVENTORY.md`: two-factor and other logins (needs a test account, issue 91), EU and CN regions (issue 96) and the phone-app API (issue 97). Each request is pinned by
 tests against a fake server (no test calls the real COROS), which proves the client does what it
 intends, not that COROS accepts it. Anything marked "no" below may have wrong paths, parameters or shapes: about half of the first guesses were wrong when checked.
 
@@ -48,10 +48,12 @@ Login sends bcrypt `p1`/`p2` by default (what the production web client sends); 
 is opt-in and there is no automatic fallback. Writes need your explicit decision per call; read the
 method docs first.
 
+Release check, 2026-12-11 (1.0.0): every example in `examples/` that has a "yes" row above was run again on the real US account (`typed_check`, `sleep_check`, `write_check`, `upload_check`, `draft_check`, `draft_sports_check`, `streams_check`, `import_check`, `plan_sync_check`, `plan_copy_check`, `workout_copy_check`, `schedule_extras_check`, `exercise_check`, `messages_check`, `session_check`). All passed, and each write example left the account as it found it, except that `upload_check` leaves three finished import-queue records (file `coros-rs-check.fit`) that only `delete_import` can remove. The account has no notifications, so message fields stay unconfirmed. `export_check` was not re-run (it sends an e-mail).
+
 ## Install
 
 ```toml
-coros = "0.9"
+coros = "1"
 ```
 
 ## License

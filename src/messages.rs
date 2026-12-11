@@ -8,6 +8,7 @@ pub const MAX_MESSAGES: usize = 100;
 
 /// Unread notification counts (`GET /genericmessage/countAll`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub struct UnreadCount {
     /// All unread messages (`count`).
     pub total: i64,
@@ -47,6 +48,7 @@ impl Default for MessageQuery {
 /// One notification. Its field names come from the web app's bundle; the account used to check
 /// this crate had no messages, so the fields below are unconfirmed against real data.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Message {
     /// Group id, kept as text. This is what [`Coros::mark_read`] and [`Coros::delete_messages`] take.
     pub group_id: String,

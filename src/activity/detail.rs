@@ -7,6 +7,7 @@ use serde_json::{Map, Value};
 
 /// A lap or split.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
+#[non_exhaustive]
 pub struct Lap {
     /// Lap number.
     #[serde(default, alias = "lapIndex", deserialize_with = "crate::lenient::int")]
@@ -32,6 +33,7 @@ pub struct Lap {
 
 /// Full detail of one activity.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct ActivityDetail {
     /// The summary block, when present and valid.
     pub summary: Option<ActivitySummary>,

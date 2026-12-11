@@ -5,6 +5,7 @@ use serde_json::{json, Value};
 
 /// File format of a bulk export (the web app offers these two).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ExportFileType {
     /// `.fit`
     Fit,

@@ -4,25 +4,25 @@ Every API path found in the COROS Training Hub web app's JavaScript (267 chunks 
 
 | Path | Status |
 |---|---|
-| `/account/2fa/disable/confirm` | not used |
-| `/account/2fa/enable/confirm` | not used |
+| `/account/2fa/disable/confirm` | not supported: needs a two-factor or other-login test account (issue #91, needs-owner) |
+| `/account/2fa/enable/confirm` | not supported: needs a two-factor or other-login test account (issue #91, needs-owner) |
 | `/account/2fa/login/verify` | used |
-| `/account/bind` | not used |
+| `/account/bind` | not supported: needs a two-factor or other-login test account (issue #91, needs-owner) |
 | `/account/captcha` | used |
-| `/account/captcha/login` | not used |
+| `/account/captcha/login` | not supported: needs a two-factor or other-login test account (issue #91, needs-owner) |
 | `/account/login` | used |
 | `/account/logout` | used |
-| `/account/qrcode/auth/get` | not used |
-| `/account/qrcode/get` | not used |
+| `/account/qrcode/auth/get` | not supported: needs a two-factor or other-login test account (issue #91, needs-owner) |
+| `/account/qrcode/get` | not supported: needs a two-factor or other-login test account (issue #91, needs-owner) |
 | `/account/query` | used |
 | `/account/refresh` | used |
-| `/account/resetPassword` | not used |
-| `/account/resetPassword/v2` | not used |
-| `/account/sendResetPasswordEmail` | not used |
-| `/account/sendResetPasswordEmailV2` | not used |
+| `/account/resetPassword` | not supported on purpose: account recovery |
+| `/account/resetPassword/v2` | not supported on purpose: account recovery |
+| `/account/sendResetPasswordEmail` | not supported on purpose: account recovery |
+| `/account/sendResetPasswordEmailV2` | not supported on purpose: account recovery |
 | `/account/setclimbconfig` | used |
 | `/account/update` | used |
-| `/account/verifyCaptcha` | not used |
+| `/account/verifyCaptcha` | not supported: needs a two-factor or other-login test account (issue #91, needs-owner) |
 | `/activity/createExportTask` | used |
 | `/activity/delete` | used |
 | `/activity/detail/download` | used |
@@ -39,8 +39,8 @@ Every API path found in the COROS Training Hub web app's JavaScript (267 chunks 
 | `/activity/team/query` | not used (team/coach) |
 | `/activity/update` | used |
 | `/analyse/query` | used |
-| `/api/proxy/faq/pumpUpload` | not used |
-| `/api/proxy/maintenance` | not used |
+| `/api/proxy/faq/pumpUpload` | not supported: COROS support and status pages, no athlete data |
+| `/api/proxy/maintenance` | not supported: COROS support and status pages, no athlete data |
 | `/api/proxy/oss/sts` | used |
 | `/catch/delete` | not used (team/coach) |
 | `/catch/query` | not used (team/coach) |
@@ -135,6 +135,6 @@ Every API path found in the COROS Training Hub web app's JavaScript (267 chunks 
 | `/training/schedule/teamexecuteplan` | not used (team/coach) |
 | `/training/schedule/teamexecuteprogram` | not used (team/coach) |
 | `/training/schedule/update` | used |
-| `/user/delete` | not used |
+| `/user/delete` | never supported: deletes the account |
 | `/user/query` | not applicable: the bundle calls it only as `/team/competition/fish/query` (fishing-competition participants) and `/team/user/query` (team members), never as an athlete's own `/user/query` |
 | `/user/save` | not applicable: the bundle calls it only as `/team/competition/fish/save` (fishing-competition participants) and `/team/user/save` (team members), never as an athlete's own `/user/save` |

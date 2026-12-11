@@ -7,6 +7,7 @@ use serde_json::Value;
 
 /// One second of an activity. Units are converted from the wire.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct StreamPoint {
     /// Time in centiseconds, as sent by COROS.
     pub timestamp_cs: i64,
@@ -26,6 +27,7 @@ pub struct StreamPoint {
 
 /// The points of one activity (or of a window of it).
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct ActivityStreams {
     /// Points in server order.
     pub points: Vec<StreamPoint>,
@@ -35,6 +37,7 @@ pub struct ActivityStreams {
 
 /// Statistics of a time window (`GET /activity/detail/filter`).
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct WindowStats {
     /// Elevation gain, metres.
     pub elev_gain_m: Option<f64>,

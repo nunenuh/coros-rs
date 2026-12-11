@@ -11,6 +11,7 @@ pub const MAX_RANGE_DAYS: i64 = 168;
 
 /// One day's numbers. Missing values are `None`; the row is kept in `raw`.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct DayMetrics {
     /// The day.
     pub date: NaiveDate,

@@ -224,6 +224,7 @@ impl Coros {
 
 /// How far a plan sync has got (`GET /training/plan/syncstatus`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum PlanSyncState {
     /// Still running (`1`).
     Running,

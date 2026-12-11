@@ -25,6 +25,7 @@ pub struct ScheduledItem {
 
 /// A strength exercise from the catalogue.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Exercise {
     /// Exercise id, kept as text.
     pub id: String,
@@ -95,6 +96,7 @@ impl Coros {
 /// Planned and actual totals for a day or a week. The distance arrives as text; it is parsed
 /// here. Units are as COROS sends them (durations in seconds); the whole block is in `raw`.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct TrainSum {
     /// Activities done.
     pub actual_count: Option<f64>,
@@ -122,6 +124,7 @@ pub struct TrainSum {
 
 /// One day of the calendar totals.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct DaySum {
     /// The day.
     pub date: NaiveDate,
@@ -131,6 +134,7 @@ pub struct DaySum {
 
 /// One week of the calendar totals.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct WeekSum {
     /// First day of the week as COROS sends it.
     pub first_day: NaiveDate,
@@ -140,6 +144,7 @@ pub struct WeekSum {
 
 /// Calendar totals (`GET /training/schedule/querysum`).
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct ScheduleSummary {
     /// One entry per day.
     pub days: Vec<DaySum>,

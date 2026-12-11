@@ -6,6 +6,7 @@ use serde_json::Value;
 
 /// Heart-rate variability from last night.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Hrv {
     /// Last night's average, ms.
     pub avg_ms: Option<f64>,
@@ -15,6 +16,7 @@ pub struct Hrv {
 
 /// A predicted race time.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct RacePrediction {
     /// COROS's code for the distance.
     pub kind: Option<i64>,
@@ -26,6 +28,7 @@ pub struct RacePrediction {
 
 /// Dashboard values. Missing values are `None`; the full reply is in `raw`.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Dashboard {
     /// HRV block.
     pub hrv: Option<Hrv>,

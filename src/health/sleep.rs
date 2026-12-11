@@ -12,6 +12,7 @@ pub const MAX_SLEEP_DAYS: i64 = 366;
 /// One night. All durations are minutes; missing values are `None`. COROS does not send
 /// bedtime or wake time here.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct SleepNight {
     /// The day COROS files the night under.
     pub date: NaiveDate,

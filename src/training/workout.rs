@@ -6,6 +6,7 @@ use serde_json::Value;
 
 /// A workout in the list.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct WorkoutSummary {
     /// Workout id, kept as text.
     pub id: String,
@@ -19,6 +20,7 @@ pub struct WorkoutSummary {
 
 /// One step of a workout.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum Step {
     /// A step with recognised fields.
     Typed {
@@ -39,6 +41,7 @@ pub enum Step {
 
 /// A workout with its steps.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Workout {
     /// Workout id, kept as text.
     pub id: String,
