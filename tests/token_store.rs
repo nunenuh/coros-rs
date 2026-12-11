@@ -169,3 +169,16 @@ async fn no_session_with_credentials_logs_in_first() {
     );
     c.get_json::<Empty>("/l", &[]).await.unwrap();
 }
+
+#[test]
+fn save_never_touches_a_pre_existing_tmp_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let target = dir.path().join("session.json");
+    let decoy = dir.path().join("session.tmp");
+    std::fs::write(&decoy, b"keep me").unwrap();
+    coros::Session::new("tok", "uid").save(&target).unwrap();
+    assert_eq!(std::fs::read(&decoy).unwrap(), b"keep me");
+    assert_eq!(coros::Session::load(&target).unwrap().user_id(), "uid");
+    let leftovers = std::fs::read_dir(dir.path()).unwrap().count();
+    assert_eq!(leftovers, 2, "only the target and the decoy remain");
+}

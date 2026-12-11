@@ -80,6 +80,11 @@ impl Http {
                 "refusing to fetch {u}: not https"
             )));
         }
+        if is_private_host(&u) {
+            return Err(Error::InvalidInput(format!(
+                "refusing to fetch {u}: private or link-local address"
+            )));
+        }
         Ok(u)
     }
 
@@ -243,4 +248,21 @@ fn floor_boundary(s: &str, max: usize) -> usize {
         i -= 1;
     }
     i
+}
+
+/// True for IP-literal hosts in private, link-local, unspecified or unique-local ranges.
+/// IPv4 loopback stays allowed so tests can use a local fake server.
+fn is_private_host(u: &Url) -> bool {
+    match u.host() {
+        Some(url::Host::Ipv4(ip)) => {
+            ip.is_private() || ip.is_link_local() || ip.is_unspecified() || ip.is_broadcast()
+        }
+        Some(url::Host::Ipv6(ip)) => {
+            ip.is_unspecified()
+                || (ip.segments()[0] & 0xfe00) == 0xfc00
+                || (ip.segments()[0] & 0xffc0) == 0xfe80
+                || ip.is_loopback()
+        }
+        _ => false,
+    }
 }
