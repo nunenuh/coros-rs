@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.7.0 - 2026-12-11
 - `upload_fit` and `upload_fit_file` now run the real flow (STS credentials, zip, AWS SigV4 S3 PUT, `POST /activity/fit/import`) and are confirmed on a real US account; a real `delete_activity` is confirmed too. Adds `sha2`, `hmac` and `base64`. EU and CN are refused until their STS host is known.
 - Hardening: date ranges near the last representable date no longer panic; `upload_fit_file` checks the file size before reading it.
 - Hardening: `Session::save` uses a unique temp file and never overwrites an existing one; file URLs on private, link-local or IPv6 loopback addresses are refused.
