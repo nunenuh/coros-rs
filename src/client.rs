@@ -35,6 +35,7 @@ pub struct CorosBuilder {
     pub(crate) session: Option<Session>,
     pub(crate) creds: Option<(String, String)>,
     pub(crate) method: crate::LoginMethod,
+    pub(crate) s3_override: Option<url::Url>,
 }
 
 impl std::fmt::Debug for CorosBuilder {
@@ -86,6 +87,12 @@ impl CorosBuilder {
         self.method = m;
         self
     }
+    /// Send S3 uploads to this base instead of AWS. For tests against a fake server.
+    #[doc(hidden)]
+    pub fn s3_endpoint(mut self, url: url::Url) -> Self {
+        self.s3_override = Some(url);
+        self
+    }
     /// Build without any network call.
     pub fn build(self) -> Result<Coros> {
         if !crate::region::url_allowed(&self.region.base_url()) {
@@ -98,7 +105,8 @@ impl CorosBuilder {
             .timeout(self.timeout)
             .user_agent(self.user_agent)
             .build()?;
-        let http = Http::with_client(self.region.base_url(), client);
+        let http =
+            Http::with_client(self.region.base_url(), client).with_s3_override(self.s3_override);
         Ok(Coros::from_parts_with(
             http,
             self.creds,
@@ -133,6 +141,7 @@ impl Coros {
             session: None,
             creds: None,
             method: crate::LoginMethod::default(),
+            s3_override: None,
         }
     }
 
@@ -199,18 +208,32 @@ impl Coros {
             .await
     }
 
-    /// POST one file as multipart.
-    pub(crate) async fn post_file<T: DeserializeOwned>(
+    /// POST a multipart form with one text field.
+    pub(crate) async fn post_form_text<T: DeserializeOwned>(
         &self,
         path: &str,
-        file_name: &str,
-        bytes: &[u8],
+        field: &str,
+        text: String,
     ) -> Result<T> {
+        self.authed(|s| {
+            let text = text.clone();
+            async move {
+                self.inner
+                    .http
+                    .post_form_text(path, field, text, s.as_ref())
+                    .await
+            }
+        })
+        .await
+    }
+
+    /// STS credentials from the Training Hub web proxy at `base`.
+    pub(crate) async fn sts(&self, base: &url::Url) -> Result<serde_json::Value> {
         self.authed(|s| async move {
-            self.inner
-                .http
-                .post_file(path, file_name, bytes.to_vec(), s.as_ref())
-                .await
+            match s {
+                Some(sess) => self.inner.http.sts(base, &sess).await,
+                None => Err(Error::TokenInvalid),
+            }
         })
         .await
     }

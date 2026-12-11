@@ -30,6 +30,7 @@ pub(crate) async fn read_capped(mut resp: reqwest::Response, limit: usize) -> Re
 pub struct Http {
     client: reqwest::Client,
     base: Url,
+    s3_override: Option<Url>,
 }
 
 impl Http {
@@ -43,12 +44,27 @@ impl Http {
         Self {
             client: reqwest::Client::new(),
             base,
+            s3_override: None,
         }
     }
 
     /// Build with a preconfigured reqwest client (timeouts, user agent).
     pub fn with_client(base: Url, client: reqwest::Client) -> Self {
-        Self { client, base }
+        Self {
+            client,
+            base,
+            s3_override: None,
+        }
+    }
+
+    /// Send S3 uploads to this base instead of AWS (tests only).
+    pub(crate) fn with_s3_override(mut self, url: Option<Url>) -> Self {
+        self.s3_override = url;
+        self
+    }
+
+    pub(crate) fn s3_override(&self) -> Option<&Url> {
+        self.s3_override.as_ref()
     }
 
     /// GET a path and decode `data` from the envelope.
@@ -123,20 +139,19 @@ impl Http {
         .await
     }
 
-    /// POST a multipart form with one file part named `file`.
-    pub(crate) async fn post_file<T: DeserializeOwned>(
+    /// POST a multipart form with one text field.
+    pub(crate) async fn post_form_text<T: DeserializeOwned>(
         &self,
         path: &str,
-        file_name: &str,
-        bytes: Vec<u8>,
+        field: &str,
+        text: String,
         auth: Option<&crate::Session>,
     ) -> Result<T> {
         let url = self
             .base
             .join(path.trim_start_matches('/'))
             .map_err(|e| Error::InvalidInput(e.to_string()))?;
-        let part = reqwest::multipart::Part::bytes(bytes).file_name(file_name.to_string());
-        let form = reqwest::multipart::Form::new().part("file", part);
+        let form = reqwest::multipart::Form::new().text(field.to_string(), text);
         decode(
             path,
             authed(self.client.post(url).multipart(form), auth)
@@ -146,12 +161,85 @@ impl Http {
         .await
     }
 
+    /// GET the Training Hub web proxy's STS credentials. Its envelope is
+    /// `{code, msg, data}` (code 200 is success) and it wants cookies, not headers.
+    pub(crate) async fn sts(&self, base: &Url, auth: &crate::Session) -> Result<Value> {
+        let url = base
+            .join("api/proxy/oss/sts")
+            .map_err(|e| Error::InvalidInput(e.to_string()))?;
+        let csrf = "coros-rs-csrf-token-0001";
+        let resp = self
+            .client
+            .get(url)
+            .header(
+                "cookie",
+                format!(
+                    "CPL-coros-token={}; CPL-coros-region=1; csrfToken={csrf}",
+                    auth.access_token()
+                ),
+            )
+            .header("x-csrf-token", csrf)
+            .send()
+            .await?;
+        let status = resp.status();
+        let text = String::from_utf8_lossy(&read_capped(resp, MAX_API_BYTES).await?).into_owned();
+        if !status.is_success() {
+            let mut body = text;
+            body.truncate(floor_boundary(&body, BODY_CUT));
+            return Err(Error::Status {
+                status: status.as_u16(),
+                body,
+            });
+        }
+        let v: Value = serde_json::from_str(&text).map_err(|source| Error::Decode {
+            path: "/api/proxy/oss/sts".into(),
+            source,
+        })?;
+        match v.get("code").and_then(Value::as_i64) {
+            Some(200) => Ok(v.get("data").cloned().unwrap_or(Value::Null)),
+            Some(401) => Err(Error::TokenInvalid),
+            _ => Err(Error::Api {
+                code: v.get("code").map(|c| c.to_string()).unwrap_or_default(),
+                message: v
+                    .get("msg")
+                    .and_then(Value::as_str)
+                    .unwrap_or("sts failed")
+                    .to_string(),
+            }),
+        }
+    }
+
+    /// PUT bytes to a URL with the given headers; non-2xx is an error. No COROS credentials.
+    pub(crate) async fn put_bytes(
+        &self,
+        url: Url,
+        headers: &[(String, String)],
+        body: Vec<u8>,
+    ) -> Result<()> {
+        let mut req = self.client.put(url);
+        for (k, v) in headers {
+            req = req.header(k, v);
+        }
+        let resp = req.body(body).send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            return Ok(());
+        }
+        let mut body = resp.text().await.unwrap_or_default();
+        body.truncate(floor_boundary(&body, BODY_CUT));
+        Err(Error::Status {
+            status: status.as_u16(),
+            body,
+        })
+    }
+
     /// The same client against another host (used when a challenge names another region).
     #[cfg(feature = "experimental")]
     pub(crate) fn with_base(&self, base: Url) -> Http {
         Http {
             client: self.client.clone(),
             base,
+            s3_override: self.s3_override.clone(),
         }
     }
 
