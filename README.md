@@ -56,6 +56,10 @@ method docs first.
 
 Release check, 2026-12-11 (1.0.0): every example in `examples/` that has a "yes" row above was run again on the real US account (`typed_check`, `sleep_check`, `write_check`, `upload_check`, `draft_check`, `draft_sports_check`, `streams_check`, `import_check`, `plan_sync_check`, `plan_copy_check`, `workout_copy_check`, `schedule_extras_check`, `exercise_check`, `messages_check`, `session_check`). All passed, and each write example left the account as it found it, except that `upload_check` leaves three finished import-queue records (file `coros-rs-check.fit`) that only `delete_import` can remove. The account has no notifications, so message fields stay unconfirmed. `export_check` was not re-run (it sends an e-mail).
 
+## Documentation
+
+See the [docs index](docs/README.md): [guide](docs/guide.md), [stability](docs/stability.md), [FAQ](docs/faq.md), [architecture](docs/architecture.md) and the [real-account record](docs/real-account.md).
+
 ## Install
 
 ```toml

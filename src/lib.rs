@@ -12,6 +12,7 @@
 //! let profile = coros.profile().await?;
 //! # let _ = profile; Ok(()) }
 //! ```
+#![doc = include_str!("../docs/guide.md")]
 
 mod activity;
 mod auth;
