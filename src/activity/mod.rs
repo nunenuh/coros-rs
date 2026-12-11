@@ -4,6 +4,7 @@ mod delete;
 mod detail;
 mod download;
 mod list;
+mod s3;
 mod upload;
 
 pub use detail::{ActivityDetail, Lap};
