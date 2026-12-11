@@ -50,14 +50,27 @@ pub struct WorkoutDraft {
     pub steps: Vec<DraftStep>,
 }
 
+/// Most a step may last, in seconds (24 h).
+const MAX_STEP_SECONDS: u32 = 86_400;
+/// Longest step distance, in metres (1000 km).
+const MAX_STEP_METRES: u32 = 1_000_000;
+
 impl StepKind {
-    /// COROS step-type code (from other clients; unconfirmed).
-    fn code(self) -> u8 {
+    /// The COROS catalogue exercise a step is built from, as
+    /// `(exerciseType, originId, catalogue name, overview, default intensityType)`.
+    /// Read from the account's own exercise catalogue for running (US, 2026-12-11).
+    fn template(self) -> (u8, &'static str, &'static str, &'static str, u8) {
         match self {
-            StepKind::Warmup => 1,
-            StepKind::Interval => 2,
-            StepKind::Cooldown => 3,
-            StepKind::Rest => 4,
+            StepKind::Warmup => (1, "425895398452936705", "T1120", "sid_run_warm_up_dist", 0),
+            StepKind::Interval => (2, "426109589008859136", "T3001", "sid_run_training", 0),
+            StepKind::Cooldown => (
+                3,
+                "425895456971866112",
+                "T1122",
+                "sid_run_cool_down_dist",
+                0,
+            ),
+            StepKind::Rest => (4, "425895332954685440", "T1123", "sid_run_rest_time", 1),
         }
     }
 }
@@ -65,6 +78,9 @@ impl StepKind {
 impl WorkoutDraft {
     fn validate(&self) -> Result<()> {
         let bad = |m: &str| Err(Error::InvalidInput(m.into()));
+        if self.sport != SportType::Run {
+            return bad("only Run workouts can be built from a draft");
+        }
         if self.name.trim().is_empty() {
             return bad("workout name is empty");
         }
@@ -75,6 +91,12 @@ impl WorkoutDraft {
             match s.end {
                 StepEnd::Time(0) | StepEnd::Distance(0) => {
                     return bad("a step needs a duration or distance above zero")
+                }
+                StepEnd::Time(t) if t > MAX_STEP_SECONDS => {
+                    return bad("a step may last at most 24 hours")
+                }
+                StepEnd::Distance(d) if d > MAX_STEP_METRES => {
+                    return bad("a step may be at most 1000 km")
                 }
                 _ => {}
             }
@@ -87,26 +109,56 @@ impl WorkoutDraft {
         Ok(())
     }
 
-    fn to_json(&self) -> Value {
-        let exercises: Vec<Value> = self
-            .steps
+    /// The program COROS takes. Each step is a catalogue exercise (confirmed on a real
+    /// US account): time targets are seconds (type 2), distance targets are centimetres
+    /// (type 5), a heart-rate range is bpm x 1000 with intensity type 2.
+    fn exercises(&self) -> Vec<Value> {
+        self.steps
             .iter()
             .enumerate()
             .map(|(i, s)| {
-                let mut e = json!({"sortNo": i + 1, "name": s.name, "exerciseType": s.kind.code()});
-                match s.end {
-                    StepEnd::Time(t) => e["duration"] = json!(t),
-                    StepEnd::Distance(d) => e["distance"] = json!(d),
-                }
+                let (kind, origin, tname, overview, intensity) = s.kind.template();
+                let (target_type, target_value) = match s.end {
+                    StepEnd::Time(t) => (2, u64::from(t)),
+                    StepEnd::Distance(d) => (5, u64::from(d) * 100),
+                };
+                let mut e = json!({
+                    "access": 0,
+                    "defaultOrder": 0,
+                    "equipment": [1],
+                    "exerciseType": kind,
+                    "intensityCustom": 0,
+                    "intensityType": intensity,
+                    "isGroup": false,
+                    "isIntensityPercent": false,
+                    "name": if s.name.trim().is_empty() { tname } else { s.name.trim() },
+                    "originId": origin,
+                    "overview": overview,
+                    "part": [0],
+                    "restType": 3,
+                    "restValue": 0,
+                    "sets": 1,
+                    "sortNo": (i as u64 + 1) * 16_777_216,
+                    "sourceUrl": "",
+                    "sportType": 1,
+                    "status": 1,
+                    "targetType": target_type,
+                    "targetValue": target_value,
+                    "videoInfos": [],
+                });
                 if let Some((lo, hi)) = s.hr_target {
-                    e["targetType"] = json!(1);
-                    e["targetValue"] = json!(lo);
-                    e["targetValueExtend"] = json!(hi);
+                    e["intensityType"] = json!(2);
+                    e["intensityMultiplier"] = json!(1000);
+                    e["intensityValue"] = json!(u32::from(lo) * 1000);
+                    e["intensityValueExtend"] = json!(u32::from(hi) * 1000);
                 }
                 e
             })
-            .collect();
-        json!({"name": self.name, "sportType": self.sport.code(), "exercises": exercises})
+            .collect()
+    }
+
+    fn to_json(&self) -> Value {
+        json!({"name": self.name.trim(), "sportType": 1, "exercises": self.exercises()})
     }
 }
 
@@ -164,10 +216,9 @@ impl Coros {
 
     /// Create a workout from a draft: `calculate` then `add`. Returns the new id.
     ///
-    /// **Unconfirmed:** on a real account (US, 2026-12-11) a program built from a draft
-    /// was rejected with error 1001 (nothing was created). Real programs are richer
-    /// (catalogue exercises, grouped steps, sport code 1 for running). Prefer
-    /// [`Coros::duplicate_workout`].
+    /// Running workouts only. Confirmed on a real US account: steps are catalogue exercises
+    /// (warm-up, interval, cool-down, rest) with a time or distance end and an optional
+    /// heart-rate range; COROS computes the totals.
     pub async fn create_workout(&self, draft: &WorkoutDraft) -> Result<String> {
         let program = self.calculate(draft).await?;
         let reply: Value = self.post_json("/training/program/add", &program).await?;
@@ -179,12 +230,18 @@ impl Coros {
             })
     }
 
-    /// Replace a workout's content from a draft. **Unconfirmed** like [`Coros::create_workout`];
-    /// [`Coros::rename_workout`] is the confirmed way to change a saved workout.
+    /// Replace a saved workout's name and steps from a draft, keeping its other saved
+    /// fields. Running workouts only.
     pub async fn update_workout(&self, id: &str, draft: &WorkoutDraft) -> Result<()> {
         super::check_id(id)?;
-        let mut program = self.calculate(draft).await?;
-        program["id"] = json!(id);
+        draft.validate()?;
+        let mut program = self.program(id).await?;
+        program["name"] = json!(draft.name.trim());
+        program["exercises"] = json!(draft.exercises());
+        let calc: Value = self
+            .post_json("/training/program/calculate", &program)
+            .await?;
+        apply_calculation(&mut program, &calc);
         let _: Value = self.post_json("/training/program/update", &program).await?;
         Ok(())
     }

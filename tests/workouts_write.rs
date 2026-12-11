@@ -76,15 +76,23 @@ async fn create_calls_calculate_then_add_and_returns_the_id() {
     let reqs = s.received_requests().await.unwrap();
     let calc: Value = serde_json::from_slice(&reqs[0].body).unwrap();
     assert_eq!(calc["name"], "Easy 3");
-    assert_eq!(calc["sportType"], 100);
+    assert_eq!(calc["sportType"], 1, "workouts use sport 1 for running");
     let ex = calc["exercises"].as_array().unwrap();
     assert_eq!(ex.len(), 3);
-    assert_eq!(ex[0]["sortNo"], 1);
-    assert_eq!(ex[2]["sortNo"], 3);
-    assert_eq!(ex[0]["duration"], 600);
-    assert_eq!(ex[1]["distance"], 3000);
-    assert_eq!(ex[1]["targetValue"], 130);
-    assert_eq!(ex[1]["targetValueExtend"], 150);
+    assert_eq!(ex[0]["name"], "warmup");
+    assert_eq!(ex[0]["sortNo"], 16_777_216);
+    assert_eq!(ex[2]["sortNo"], 50_331_648);
+    assert_eq!(ex[0]["targetType"], 2, "time");
+    assert_eq!(ex[0]["targetValue"], 600);
+    assert_eq!(ex[1]["targetType"], 5, "distance, in centimetres");
+    assert_eq!(ex[1]["targetValue"], 300_000);
+    assert_eq!(ex[1]["intensityType"], 2, "heart rate");
+    assert_eq!(ex[1]["intensityValue"], 130_000);
+    assert_eq!(ex[1]["intensityValueExtend"], 150_000);
+    assert_eq!(ex[1]["intensityMultiplier"], 1000);
+    assert_eq!(ex[0]["intensityType"], 0, "no target");
+    assert_eq!(ex[0]["restType"], 3, "no automatic rest");
+    assert_eq!(ex[0]["restValue"], 0);
     let add: Value = serde_json::from_slice(&reqs[1].body).unwrap();
     assert_eq!(
         add["distance"], "3000",
@@ -197,9 +205,17 @@ async fn delete_with_empty_id_makes_no_request() {
 }
 
 #[tokio::test]
-async fn update_keeps_the_id() {
+async fn update_keeps_the_saved_program_and_replaces_name_and_steps() {
     let s = MockServer::start().await;
     mount_ok(&s).await;
+    Mock::given(method("GET"))
+        .and(path("/training/program/detail"))
+        .respond_with(reply(json!({
+            "id": "9", "name": "old", "sportType": 1, "pbVersion": 5, "region": 1,
+            "exercises": [{"name": "old step"}, {"name": "another"}]
+        })))
+        .mount(&s)
+        .await;
     Mock::given(method("POST"))
         .and(path("/training/program/update"))
         .respond_with(reply(Value::Null))
@@ -213,7 +229,47 @@ async fn update_keeps_the_id() {
         .unwrap();
     let body: Value = serde_json::from_slice(&upd.body).unwrap();
     assert_eq!(body["id"], "9");
+    assert_eq!(body["name"], "Easy 3");
+    assert_eq!(body["pbVersion"], 5, "other saved fields are kept");
+    assert_eq!(body["exercises"].as_array().unwrap().len(), 3);
+    assert_eq!(body["exercises"][0]["name"], "warmup");
     assert_eq!(body["duration"], 900);
+}
+
+#[tokio::test]
+async fn only_running_drafts_are_accepted() {
+    let s = MockServer::start().await;
+    let d = WorkoutDraft {
+        sport: SportType::RoadBike,
+        ..draft()
+    };
+    let c = client(&s);
+    assert!(matches!(
+        c.create_workout(&d).await.unwrap_err(),
+        Error::InvalidInput(_)
+    ));
+    assert!(matches!(
+        c.update_workout("1", &d).await.unwrap_err(),
+        Error::InvalidInput(_)
+    ));
+    assert!(s.received_requests().await.unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn huge_steps_are_refused() {
+    let s = MockServer::start().await;
+    let c = client(&s);
+    for end in [StepEnd::Time(1_000_000), StepEnd::Distance(u32::MAX)] {
+        let d = WorkoutDraft {
+            steps: vec![step("x", StepKind::Interval, end)],
+            ..draft()
+        };
+        assert!(matches!(
+            c.create_workout(&d).await.unwrap_err(),
+            Error::InvalidInput(_)
+        ));
+    }
+    assert!(s.received_requests().await.unwrap().is_empty());
 }
 
 #[tokio::test]
@@ -239,4 +295,19 @@ async fn step_kinds_map_to_their_codes() {
         .map(|e| e["exerciseType"].as_i64().unwrap())
         .collect();
     assert_eq!(codes, [1, 2, 3, 4]);
+    let origins: Vec<String> = body["exercises"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["originId"].as_str().unwrap().to_string())
+        .collect();
+    assert_eq!(
+        origins,
+        [
+            "425895398452936705",
+            "426109589008859136",
+            "425895456971866112",
+            "425895332954685440"
+        ]
+    );
 }
