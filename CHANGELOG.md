@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- README: badges, a first program (compiled by `cargo test --doc`, so it cannot rot) and a list of what is not confirmed yet, each linked to its issue. The docs.rs front page now starts with a summary, install line and the unofficial notice. No change to the API.
 - CI: doc, tests on three systems, minimum-Rust build with a freshly resolved lockfile, `cargo deny`, `cargo machete`, `cargo package`, coverage (floor 90%, measured 95%) and `cargo semver-checks` against the latest release; a weekly run; actions pinned by commit; Dependabot for cargo and Actions; CodeQL. `deny.toml` accepts the chrono advisory by ID (chrono dates are in the public API; review by 2027-06-01).
 - Community files: `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `CODEOWNERS`, issue forms and a pull request template. No change to the code or the API.
 

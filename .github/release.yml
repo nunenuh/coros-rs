@@ -1,0 +1,12 @@
+changelog:
+  categories:
+    - title: Breaking changes
+      labels: [breaking]
+    - title: New and changed
+      labels: [enhancement]
+    - title: Fixes
+      labels: [bug]
+    - title: Docs and repository
+      labels: [documentation]
+    - title: Everything else
+      labels: ["*"]
