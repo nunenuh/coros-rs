@@ -88,3 +88,26 @@ impl Coros {
         })
     }
 }
+
+impl Coros {
+    /// Plans that are running on the calendar (`POST /training/plan/query`, body
+    /// `{statusList: [1]}`). A running plan's id is what [`Coros::quit_plan`] takes.
+    pub async fn running_plans(&self) -> Result<Vec<PlanSummary>> {
+        let data: Value = self
+            .post_json(
+                "/training/plan/query",
+                &serde_json::json!({"statusList": [1]}),
+            )
+            .await?;
+        Ok(list_of(&data, &["dataList", "planList", "list"])
+            .into_iter()
+            .filter_map(|it| {
+                Some(PlanSummary {
+                    id: text(it.get("id"))?,
+                    name: text(it.get("name")),
+                    raw: it.clone(),
+                })
+            })
+            .collect())
+    }
+}

@@ -85,3 +85,70 @@ impl Coros {
         Ok(())
     }
 }
+
+impl Coros {
+    /// Copy every entry of one calendar week onto another
+    /// (`POST /training/schedule/copyWeek`, query `sourceFirstDayOfWeek` and
+    /// `targetFirstDayOfWeek`). Both days are the first day of their week.
+    pub async fn copy_week(
+        &self,
+        source_first_day: NaiveDate,
+        target_first_day: NaiveDate,
+    ) -> Result<()> {
+        if source_first_day == target_first_day {
+            return Err(Error::InvalidInput(
+                "source and target week are the same".into(),
+            ));
+        }
+        let q = [
+            (
+                "sourceFirstDayOfWeek",
+                day_int(source_first_day).to_string(),
+            ),
+            (
+                "targetFirstDayOfWeek",
+                day_int(target_first_day).to_string(),
+            ),
+        ];
+        let _: Value = self
+            .post_query("/training/schedule/copyWeek", &q, false)
+            .await?;
+        Ok(())
+    }
+
+    /// Remove every entry of one calendar week
+    /// (`POST /training/schedule/deleteWeek`, query `targetFirstDayOfWeek`). Permanent.
+    pub async fn delete_week(&self, first_day: NaiveDate) -> Result<()> {
+        let q = [("targetFirstDayOfWeek", day_int(first_day).to_string())];
+        let _: Value = self
+            .post_query("/training/schedule/deleteWeek", &q, false)
+            .await?;
+        Ok(())
+    }
+
+    /// Put a saved plan on the calendar from `start_day`
+    /// (`POST /training/schedule/executeSubPlan`, query `subPlanId` and `startDay`).
+    pub async fn start_plan(&self, plan_id: &str, start_day: NaiveDate) -> Result<()> {
+        super::check_id(plan_id)?;
+        let q = [
+            ("subPlanId", plan_id.to_string()),
+            ("startDay", day_int(start_day).to_string()),
+        ];
+        let _: Value = self
+            .post_query("/training/schedule/executeSubPlan", &q, false)
+            .await?;
+        Ok(())
+    }
+
+    /// Take a running plan off the calendar
+    /// (`POST /training/schedule/quitSubPlan`, query `subPlanId`). The id is the running
+    /// plan's own id, from [`Coros::running_plans`].
+    pub async fn quit_plan(&self, sub_plan_id: &str) -> Result<()> {
+        super::check_id(sub_plan_id)?;
+        let q = [("subPlanId", sub_plan_id.to_string())];
+        let _: Value = self
+            .post_query("/training/schedule/quitSubPlan", &q, false)
+            .await?;
+        Ok(())
+    }
+}
