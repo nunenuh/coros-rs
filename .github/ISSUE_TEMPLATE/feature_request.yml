@@ -1,0 +1,20 @@
+name: Feature request
+description: A method or endpoint is missing
+body:
+  - type: markdown
+    attributes:
+      value: "Remove tokens, e-mail addresses and personal data before you paste anything."
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you need, and which COROS web page does it?
+      placeholder: "The Training Hub page or the path"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Crate version and Rust version
+      placeholder: "coros 1.0.0, rustc 1.88"
+    validations:
+      required: true
