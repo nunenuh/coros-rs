@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Community files: `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `CODEOWNERS`, issue forms and a pull request template. No change to the code or the API.
+
 ## v1.0.0
 **What is stable.** The public Rust API of the default features: `Coros`, `CorosBuilder`, `Session`, `Region`, `Error`, and every method and type listed in the README. Output types and enums that can grow are `#[non_exhaustive]`; types you build yourself (drafts, queries, edits) are plain structs. Under semver, 1.x adds but does not break. The `experimental` feature (two-factor login) and the `#[doc(hidden)]` items (`get_json`, `Http`) carry no such promise.
 
