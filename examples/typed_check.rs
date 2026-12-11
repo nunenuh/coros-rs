@@ -83,4 +83,16 @@ async fn main() {
             }
         }
     }
+    stat(
+        "daily_metrics 200 days",
+        c.daily_metrics(today - Duration::days(200), today).await,
+    );
+    let md5 = coros::Coros::builder()
+        .login_method(coros::LoginMethod::Md5)
+        .login(&e, &p)
+        .await;
+    match md5 {
+        Ok(_) => println!("md5 login: ok"),
+        Err(e) => println!("md5 login: ERR {e}"),
+    }
 }
