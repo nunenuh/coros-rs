@@ -113,3 +113,57 @@ impl Coros {
         Ok(())
     }
 }
+
+/// How far a plan sync has got (`GET /training/plan/syncstatus`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PlanSyncState {
+    /// Still running (`1`).
+    Running,
+    /// Finished (`2`).
+    Done,
+    /// Any other code, unchanged.
+    Other(i64),
+}
+
+/// A task id or state code from a reply: a number, a numeric string, or an object holding it
+/// under `value` or `taskId`.
+fn scalar(v: &Value) -> Option<String> {
+    match v {
+        Value::String(s) if !s.is_empty() => Some(s.clone()),
+        Value::Number(n) => Some(n.to_string()),
+        Value::Object(m) => m.get("value").or_else(|| m.get("taskId")).and_then(scalar),
+        _ => None,
+    }
+}
+
+impl Coros {
+    /// Re-apply a library plan to the calendar copy that is already running
+    /// (`POST /training/plan/sync`, query `planId`). Returns the task id to pass to
+    /// [`Coros::plan_sync_status`].
+    ///
+    /// The web app offers this when a plan that is already on the calendar is dragged there
+    /// again ("update plan"). It does not send anything to a watch.
+    pub async fn sync_plan(&self, plan_id: &str) -> Result<String> {
+        super::check_id(plan_id)?;
+        let q = [("planId", plan_id.to_string())];
+        let v: Value = self.post_query("/training/plan/sync", &q, false).await?;
+        scalar(&v).ok_or_else(|| Error::InvalidInput("COROS returned no sync task id".into()))
+    }
+
+    /// The state of a sync task (`GET /training/plan/syncstatus`, query `taskId`).
+    pub async fn plan_sync_status(&self, task_id: &str) -> Result<PlanSyncState> {
+        super::check_id(task_id)?;
+        let v: Value = self
+            .get_json(
+                "/training/plan/syncstatus",
+                &[("taskId", task_id.to_string())],
+            )
+            .await?;
+        Ok(match scalar(&v).and_then(|s| s.parse::<i64>().ok()) {
+            Some(1) => PlanSyncState::Running,
+            Some(2) => PlanSyncState::Done,
+            Some(c) => PlanSyncState::Other(c),
+            None => PlanSyncState::Other(0),
+        })
+    }
+}
