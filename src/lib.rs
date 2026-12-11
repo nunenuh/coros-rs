@@ -10,6 +10,7 @@ mod experimental;
 mod health;
 mod http;
 mod lenient;
+mod mobile;
 mod profile;
 mod region;
 mod session;
@@ -23,7 +24,7 @@ pub use activity::{
 pub use auth::LoginMethod;
 pub use client::{Coros, CorosBuilder};
 pub use error::{Error, Result};
-pub use health::{Analyse, Dashboard, DayMetrics, Hrv, RacePrediction, MAX_RANGE_DAYS};
+pub use health::{Analyse, Dashboard, DayMetrics, Hrv, RacePrediction, SleepNight, MAX_RANGE_DAYS};
 #[doc(hidden)]
 pub use http::{Http, MAX_API_BYTES, MAX_DOWNLOAD_BYTES};
 pub use profile::Profile;

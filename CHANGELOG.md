@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.8.0 - 2026-12-11
+- `Coros::sleep(from, to)` returns sleep stages per night (`SleepNight`) from the phone-app API (`api.coros.com`, `apieu.coros.com`, `apicn.coros.com`), with its own login (AES-encrypted account and MD5 password, as the phone app sends). Needs the account and password on the client. Confirmed on a real US account; EU and CN hosts follow the same pattern but are untested. Request shape credit: the open-source `coros-mcp` project. Adds `aes` and `cbc`.
+
 ## v0.7.0 - 2026-12-11
 - `upload_fit` and `upload_fit_file` now run the real flow (STS credentials, zip, AWS SigV4 S3 PUT, `POST /activity/fit/import`) and are confirmed on a real US account; a real `delete_activity` is confirmed too. Adds `sha2`, `hmac` and `base64`. EU and CN are refused until their STS host is known.
 - Hardening: date ranges near the last representable date no longer panic; `upload_fit_file` checks the file size before reading it.

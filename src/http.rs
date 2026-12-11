@@ -260,6 +260,36 @@ impl Http {
         decode(path, req.send().await?).await
     }
 
+    /// POST to the phone-app API (its own host) and return the envelope's `data`.
+    /// Sends the app's headers; `token` goes in the `accesstoken` header.
+    pub(crate) async fn mobile_post(
+        &self,
+        path: &str,
+        token: Option<&str>,
+        body: &Value,
+    ) -> Result<Value> {
+        let url = crate::mobile::mobile_base(&self.base)
+            .join(path.trim_start_matches('/'))
+            .map_err(|e| Error::InvalidInput(e.to_string()))?;
+        let mut req = self
+            .client
+            .post(url)
+            .header("user-agent", "okhttp/4.12.0")
+            .header("yfheader", crate::mobile::yfheader())
+            .header(
+                "request-time",
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_or(0, |d| d.as_millis())
+                    .to_string(),
+            )
+            .json(body);
+        if let Some(t) = token {
+            req = req.header("accesstoken", t);
+        }
+        decode(path, req.send().await?).await
+    }
+
     /// POST a JSON body and decode `data` from the envelope.
     pub async fn post_json<T: DeserializeOwned>(
         &self,

@@ -28,3 +28,10 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | `GET /activity/delete?labelId=&sportType=` (WRITE; permanent) | probed 2026-12-11 with an id that cannot exist: GET returns `0000`, POST query, JSON and form all return 1001. Deleting a real activity was never run. Not in the reference source |
 | `POST /training/plan/add`, `/training/plan/delete` (WRITE) | probed 2026-12-11: add takes name, entities, programs (copies of saved workouts with `idInPlan`), maxIdInPlan, totalDay, unit 1, region, pbVersion, versionObjects; delete takes `[id]`. Library plan only, never activated; cleaned up |
 | `POST /account/captcha`, `POST /account/2fa/login/verify` (experimental; one source, never run on a real account) | research |
+
+## Phone-app API (sleep)
+
+| Endpoint | Status |
+|---|---|
+| `POST https://api.coros.com/coros/user/login` | confirmed (US). Body: `account` and `pwd` (MD5 of the password) each XORed with the 16-digit `appKey`, AES-128-CBC (IV `weloop3_2015_03#`, PKCS7), base64, plus `\n`; `accountType` 2, `clientType` 1, `region`; headers `yfheader` (app version, device), `user-agent: okhttp/4.12.0`. Returns `data.accessToken` |
+| `POST /coros/data/statistic/daily` (read) | confirmed (US). Header `accesstoken` alone is enough. Body `{allDeviceSleep:1, dataType:[5], dataVersion:0, startTime, endTime (YYYYMMDD), statisticType:1}`. Reply `data.statisticData.dayDataList[]` with `happenDay`, `performance` (-1 = none) and `sleepData` {totalSleepTime, deepTime, lightTime, eyeTime (REM), wakeTime, shortSleepTime, avg/min/maxHeartRate}, minutes. No bedtime or wake time |
