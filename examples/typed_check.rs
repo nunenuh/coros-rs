@@ -91,12 +91,8 @@ async fn main() {
         .login_method(coros::LoginMethod::Md5)
         .login(&e, &p)
         .await;
-    println!(
-        "md5 login: {}",
-        if md5.is_ok() {
-            "ok".to_string()
-        } else {
-            format!("ERR {}", md5.unwrap_err())
-        }
-    );
+    match md5 {
+        Ok(_) => println!("md5 login: ok"),
+        Err(e) => println!("md5 login: ERR {e}"),
+    }
 }
