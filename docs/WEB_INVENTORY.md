@@ -136,5 +136,5 @@ Every API path found in the COROS Training Hub web app's JavaScript (267 chunks 
 | `/training/schedule/teamexecuteprogram` | not used (team/coach) |
 | `/training/schedule/update` | used |
 | `/user/delete` | not used |
-| `/user/query` | not used |
-| `/user/save` | not used |
+| `/user/query` | not applicable: the bundle calls it only as `/team/competition/fish/query` (fishing-competition participants) and `/team/user/query` (team members), never as an athlete's own `/user/query` |
+| `/user/save` | not applicable: the bundle calls it only as `/team/competition/fish/save` (fishing-competition participants) and `/team/user/save` (team members), never as an athlete's own `/user/save` |
