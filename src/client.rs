@@ -229,6 +229,24 @@ impl Coros {
         .await
     }
 
+    /// POST a multipart form with several text fields.
+    pub(crate) async fn post_form_fields<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        fields: Vec<(String, String)>,
+    ) -> Result<T> {
+        self.authed(|s| {
+            let fields = fields.clone();
+            async move {
+                self.inner
+                    .http
+                    .post_form_fields(path, fields, s.as_ref())
+                    .await
+            }
+        })
+        .await
+    }
+
     /// STS credentials from the Training Hub web proxy at `base`.
     pub(crate) async fn sts(&self, base: &url::Url) -> Result<serde_json::Value> {
         self.authed(|s| async move {

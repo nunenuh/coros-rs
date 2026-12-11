@@ -139,6 +139,30 @@ impl Http {
         .await
     }
 
+    /// POST a multipart form with several text fields.
+    pub(crate) async fn post_form_fields<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        fields: Vec<(String, String)>,
+        auth: Option<&crate::Session>,
+    ) -> Result<T> {
+        let url = self
+            .base
+            .join(path.trim_start_matches('/'))
+            .map_err(|e| Error::InvalidInput(e.to_string()))?;
+        let mut form = reqwest::multipart::Form::new();
+        for (k, v) in fields {
+            form = form.text(k, v);
+        }
+        decode(
+            path,
+            authed(self.client.post(url).multipart(form), auth)
+                .send()
+                .await?,
+        )
+        .await
+    }
+
     /// POST a multipart form with one text field.
     pub(crate) async fn post_form_text<T: DeserializeOwned>(
         &self,

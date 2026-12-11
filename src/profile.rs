@@ -115,6 +115,44 @@ pub struct Zones {
     pub power_zones: Vec<PowerBoundary>,
 }
 
+impl Zones {
+    /// `(index, ratio)` pairs of the LTHR zones, to send back with [`crate::ProfileUpdate::lthr`].
+    pub fn lthr_ratios(&self) -> Vec<(u32, f64)> {
+        self.lthr_zones
+            .iter()
+            .map(|z| (z.index, z.ratio_pct))
+            .collect()
+    }
+    /// `(index, ratio)` pairs of the max-HR zones.
+    pub fn max_hr_ratios(&self) -> Vec<(u32, f64)> {
+        self.max_hr_zones
+            .iter()
+            .map(|z| (z.index, z.ratio_pct))
+            .collect()
+    }
+    /// `(index, ratio)` pairs of the resting-HR (reserve) zones.
+    pub fn resting_hr_ratios(&self) -> Vec<(u32, f64)> {
+        self.resting_hr_zones
+            .iter()
+            .map(|z| (z.index, z.ratio_pct))
+            .collect()
+    }
+    /// `(index, ratio)` pairs of the pace zones.
+    pub fn pace_ratios(&self) -> Vec<(u32, f64)> {
+        self.pace_zones
+            .iter()
+            .map(|z| (z.index, z.ratio_pct))
+            .collect()
+    }
+    /// `(index, ratio)` pairs of the power zones.
+    pub fn power_ratios(&self) -> Vec<(u32, f64)> {
+        self.power_zones
+            .iter()
+            .map(|z| (z.index, z.ratio_pct))
+            .collect()
+    }
+}
+
 fn zones<'de, D: Deserializer<'de>>(d: D) -> std::result::Result<Zones, D::Error> {
     let v = Value::deserialize(d)?;
     let num = |k: &str| v.get(k).and_then(crate::health::as_num);
