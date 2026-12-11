@@ -19,10 +19,11 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | `GET /training/program/detail?id=` (was guessed as POST; POST returns 1001) | probed 2026-12-11, read only, US region |
 | `POST /training/plan/query` | probed 2026-12-11, read only, US region |
 | `GET /training/plan/detail?id=` (was guessed as POST; POST returns 1001) | probed 2026-12-11, read only, US region; days come from `entities` (`dayNo`) but the workout id key there is `planProgramId`, not `programId`, so `PlanDay::workout_id` is empty on real data; full entries are in `raw` |
-| `GET /training/schedule/query` | call succeeded but the calendar was empty, so the reply shape is unconfirmed |
+| `GET /training/schedule/query` | probed 2026-12-11: `entities` (happenDay number, idInPlan, planId, planProgramId, ...), `programs`, `maxIdInPlan` (string) |
 | `GET /training/exercise/query` (was guessed as POST) | probed 2026-12-11, read only, US region: returns the whole catalogue; a `sportType` filter with COROS sport codes returned nothing; POST with a JSON body returns 1001 |
-| `POST /training/program/calculate`, `add`, `update`, `delete` (WRITE; step-type codes guessed) | research, untested on a real account |
-| `POST /training/schedule/update` (WRITE; status 3 = remove) | research, untested on a real account |
+| `POST /training/program/calculate` | probed 2026-12-11 (computes only, saves nothing); reply has `plan*` totals, mapped onto the program by `apply_calculation` |
+| `POST /training/program/add`, `update`, `delete` (WRITE) | probed 2026-12-11 on a copy of an existing workout: add returns the new id as a string, update takes the full program from detail, delete takes `[id]`. A program built from a `WorkoutDraft` was rejected with 1001; step-type codes and the real step structure (sportType 1 for run, catalogue exercise names like `T3001`, grouped steps with packed `sortNo`) are not mapped |
+| `POST /training/schedule/update` (WRITE) | probed 2026-12-11: add needs the day's `maxIdInPlan` plus the full program (`idInPlan` = max + 1, `versionObjects` status 1); remove sends `versionObjects` with `id`, `planProgramId`, `planId`, status 3. Both worked on a 2031 date and were cleaned up |
 | `POST /activity/fit/import` (WRITE; multipart; likely incomplete: the reference client stages a zip through object storage, so this direct upload may not be accepted) | research, untested on a real account |
 | `POST /activity/delete` (WRITE; permanent; labelId in query is a guess) | research, untested on a real account |
 | `POST /training/plan/add`, `/training/plan/delete` (WRITE; lowest confidence) | research, untested on a real account |
