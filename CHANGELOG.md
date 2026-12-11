@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- CI: doc, tests on three systems, minimum-Rust build with a freshly resolved lockfile, `cargo deny`, `cargo machete`, `cargo package`, coverage (floor 90%, measured 95%) and `cargo semver-checks` against the latest release; a weekly run; actions pinned by commit; Dependabot for cargo and Actions; CodeQL. `deny.toml` accepts the chrono advisory by ID (chrono dates are in the public API; review by 2027-06-01).
 - Community files: `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `CODEOWNERS`, issue forms and a pull request template. No change to the code or the API.
 
 ## v1.0.0

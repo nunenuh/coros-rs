@@ -37,3 +37,7 @@ wiremock = "0.6"
 flate2 = "1"
 tempfile = "3"
 dotenvy = "0.15"
+
+# `md-5` is imported as `md5` (the crate's library name), which cargo-machete cannot see.
+[package.metadata.cargo-machete]
+ignored = ["md-5"]
