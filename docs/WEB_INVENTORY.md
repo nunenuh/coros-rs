@@ -106,10 +106,10 @@ Every API path found in the COROS Training Hub web app's JavaScript (267 chunks 
 | `/team/user/save` | not used (team/coach) |
 | `/team/user/search` | not used (team/coach) |
 | `/team/user/teamlist` | not used (team/coach) |
-| `/training/exercise/add` | not used |
-| `/training/exercise/delete` | not used |
+| `/training/exercise/add` | used |
+| `/training/exercise/delete` | used |
 | `/training/exercise/query` | used |
-| `/training/exercise/update` | not used |
+| `/training/exercise/update` | used |
 | `/training/plan/add` | used |
 | `/training/plan/copy` | used |
 | `/training/plan/delete` | used |

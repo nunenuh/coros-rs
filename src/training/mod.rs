@@ -1,5 +1,6 @@
 //! Training: workouts, plans, calendar.
 
+mod exercise_write;
 mod plan;
 mod plan_write;
 mod schedule;
@@ -7,6 +8,7 @@ mod schedule_write;
 mod workout;
 mod workout_write;
 
+pub use exercise_write::{ExerciseDraft, ExerciseEdit, MAX_EXERCISE_NAME_CHARS};
 pub use plan::{Plan, PlanDay, PlanSummary};
 pub use plan_write::{PlanDraft, PlanDraftDay, PlanEdit, PlanSyncState};
 pub use schedule::{DaySum, Exercise, ScheduleSummary, ScheduledItem, TrainSum, WeekSum};
