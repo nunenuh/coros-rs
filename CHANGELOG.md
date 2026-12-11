@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.0 - 2026-12-11
+- Breaking: `delete_activity(label_id, sport)` now takes the sport and uses `GET /activity/delete` (the POST form failed on a real account; the GET form is accepted for an id that does not exist, a real delete was never run).
+- `create_plan` builds the real library-plan body from copies of saved workouts; `create_plan` and `delete_plan` confirmed on a real account and cleaned up.
+
 ## v0.5.0 - 2026-12-11
 First release. Read methods were checked once on a real US-region account; workout and calendar writes were run on throwaway objects and cleaned up. Not confirmed on a real account: upload, delete_activity, plan writes, two-factor, create_workout/update_workout from a draft. See the README table.
 - Writes confirmed on a real account and cleaned up: new `duplicate_workout` and `rename_workout`; `schedule_workout` now follows the real flow (next `idInPlan`, full program, version object) and `unschedule` sends the real version object. `create_workout` and `update_workout` (from a draft) were rejected by COROS (1001) and are marked unconfirmed. `examples/write_check` runs the whole write cycle and cleans up (needs `COROS_ALLOW_WRITES=1`).

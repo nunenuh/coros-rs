@@ -115,6 +115,15 @@ impl CorosBuilder {
 }
 
 impl Coros {
+    /// COROS's numeric region id, from the host: 1 US (default), 2 China, 3 Europe.
+    pub(crate) fn region_id(&self) -> i64 {
+        match self.http().base().host_str() {
+            Some(h) if h.contains("cnapi") => 2,
+            Some(h) if h.contains("euapi") => 3,
+            _ => 1,
+        }
+    }
+
     /// Start building a client.
     pub fn builder() -> CorosBuilder {
         CorosBuilder {

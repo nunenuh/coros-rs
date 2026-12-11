@@ -33,6 +33,11 @@ pub struct Http {
 }
 
 impl Http {
+    /// The base URL requests go to.
+    pub(crate) fn base(&self) -> &Url {
+        &self.base
+    }
+
     /// Build a client for a base URL.
     pub fn new(base: Url) -> Self {
         Self {
