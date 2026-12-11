@@ -9,6 +9,7 @@ use serde_json::Value;
 /// On a real US account only `load_ratio` was present; the reply has no top-level VO2max,
 /// LTHR or stamina, so those are `None` there. Look in `raw`.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Analyse {
     /// VO2max estimate, ml/kg/min.
     pub vo2max: Option<f64>,

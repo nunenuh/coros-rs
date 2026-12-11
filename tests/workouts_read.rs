@@ -87,7 +87,7 @@ async fn detail_orders_steps_and_keeps_unknown_as_other() {
         .iter()
         .map(|st| match st {
             Step::Typed { name, .. } => name.clone().unwrap(),
-            Step::Other(_) => "?".to_string(),
+            _ => "?".to_string(),
         })
         .collect();
     assert_eq!(names, ["warmup", "interval", "cooldown", "?"]);

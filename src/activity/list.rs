@@ -34,6 +34,7 @@ impl Default for ActivityQuery {
 
 /// One page of results.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Page<T> {
     /// Items on this page.
     pub items: Vec<T>,
@@ -45,6 +46,7 @@ pub struct Page<T> {
 
 /// An activity in the list. Calories are in cal (not kcal).
 #[derive(Debug, Clone, PartialEq, Deserialize)]
+#[non_exhaustive]
 pub struct ActivitySummary {
     /// Activity id, kept as text (ids are large).
     #[serde(rename = "labelId", deserialize_with = "crate::lenient::id_string")]

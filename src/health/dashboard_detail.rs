@@ -30,6 +30,7 @@ fn text_id(o: &Value, k: &str) -> Option<String> {
 /// One day of the dashboard detail. Values are as COROS sends them; their units are not
 /// documented, so only the ones checked against an activity are given a unit in the name.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct DashboardDay {
     /// Day as `YYYYMMDD`.
     pub day: Option<i64>,
@@ -61,6 +62,7 @@ pub struct DashboardDay {
 
 /// The summary block of the dashboard detail.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct DashboardSummary {
     /// Acute training index.
     pub ati: Option<f64>,
@@ -82,6 +84,7 @@ pub struct DashboardSummary {
 
 /// One recent activity listed by the dashboard detail.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct DashboardActivity {
     /// Activity id.
     pub label_id: String,
@@ -103,6 +106,7 @@ pub struct DashboardActivity {
 
 /// The dashboard detail (`GET /dashboard/detail/query`).
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct DashboardDetail {
     /// One entry per day (7 on a real account), oldest first as sent.
     pub days: Vec<DashboardDay>,
@@ -116,6 +120,7 @@ pub struct DashboardDetail {
 
 /// One personal record inside a cycle.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct CycleRecordEntry {
     /// COROS's record code (`type`). `101` equals the activity's distance in metres on a real
     /// account; the other codes are not mapped.
@@ -134,6 +139,7 @@ pub struct CycleRecordEntry {
 
 /// The records of one cycle.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct CycleRecords {
     /// COROS's cycle code (`type`, 1 to 4 on a real account; not mapped).
     pub cycle: i64,
