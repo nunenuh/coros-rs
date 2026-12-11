@@ -1,3 +1,4 @@
+//! Tests for activity upload.
 use coros::{Coros, Error, Region, Session, MAX_FIT_BYTES};
 use serde_json::json;
 use wiremock::matchers::{header_regex, method, path, path_regex};
@@ -132,7 +133,7 @@ async fn non_fit_files_are_refused_without_a_request() {
         c.upload_fit("a.fit", vec![]).await.unwrap_err(),
         Error::InvalidInput(_)
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]
@@ -144,7 +145,7 @@ async fn files_over_25_mb_are_refused() {
         client(&s).upload_fit("big.fit", big).await.unwrap_err(),
         Error::InvalidInput(_)
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]
@@ -244,5 +245,5 @@ async fn an_oversized_file_is_refused_before_it_is_read() {
         .await
         .unwrap_err();
     assert!(matches!(e, Error::InvalidInput(_)), "{e:?}");
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }

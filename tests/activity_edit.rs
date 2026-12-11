@@ -1,3 +1,4 @@
+//! Tests for activity edit.
 use coros::{ActivityEdit, Coros, Error, Region, Session};
 use serde_json::{json, Value};
 use wiremock::matchers::{body_json, method, path};
@@ -102,7 +103,7 @@ async fn bad_input_makes_no_request() {
             .await,
         Err(Error::InvalidInput(_))
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]

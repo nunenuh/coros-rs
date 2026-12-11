@@ -1,3 +1,4 @@
+//! Tests for schedule read.
 use chrono::NaiveDate;
 use coros::{Coros, Error, Region, Session};
 use serde_json::{json, Value};
@@ -73,7 +74,7 @@ async fn from_after_to_makes_no_request() {
         .await
         .unwrap_err();
     assert!(matches!(e, Error::InvalidInput(_)));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]

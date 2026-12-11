@@ -1,3 +1,4 @@
+//! Tests for session refresh.
 use coros::{Coros, Error, LoginMethod, Region, Session};
 use serde_json::{json, Value};
 use wiremock::matchers::{body_partial_json, header, header_exists, method, path};
@@ -124,7 +125,7 @@ async fn refresh_needs_cookies_and_a_session() {
     assert!(matches!(c.refresh().await, Err(Error::InvalidInput(_))));
     let c = builder(&s).build().unwrap();
     assert!(matches!(c.refresh().await, Err(Error::TokenInvalid)));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]

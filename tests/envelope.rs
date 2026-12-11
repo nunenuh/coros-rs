@@ -1,3 +1,4 @@
+//! Tests for envelope.
 use coros::{Error, Http};
 use serde::Deserialize;
 use serde_json::json;

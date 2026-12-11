@@ -1,3 +1,4 @@
+//! Tests for ids and ssrf.
 use coros::{Coros, Error, Region};
 use wiremock::MockServer;
 
@@ -32,5 +33,5 @@ async fn ids_with_odd_characters_are_rejected_before_any_request() {
             "schedule {id:?}"
         );
     }
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }

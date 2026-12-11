@@ -1,3 +1,4 @@
+//! Tests for dashboard.
 use coros::{Coros, Error, Region, Session};
 use serde_json::{json, Value};
 use wiremock::matchers::{method, path};
@@ -64,7 +65,7 @@ async fn empty_dashboard_is_all_none() {
     assert!(d.hrv.is_none());
     assert_eq!(d.resting_hr_bpm, None);
     assert_eq!(d.lthr_bpm, None);
-    assert!(d.race_predictions.is_empty());
+    assert_eq!(d.race_predictions.len(), 0);
 }
 
 #[tokio::test]
@@ -107,5 +108,5 @@ async fn hrv_nested_under_summary_info_as_the_real_reply_has_it() {
     assert_eq!(h.avg_ms, Some(62.0));
     assert_eq!(h.baseline_ms, Some(58.0));
     assert_eq!(d.resting_hr_bpm, Some(48.0));
-    assert!(d.race_predictions.is_empty());
+    assert_eq!(d.race_predictions.len(), 0);
 }

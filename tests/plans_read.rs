@@ -1,3 +1,4 @@
+//! Tests for plans read.
 use coros::{Coros, Error, Region, Session};
 use serde_json::{json, Value};
 use wiremock::matchers::{method, path, query_param};
@@ -73,7 +74,7 @@ async fn empty_plan_has_no_days() {
         .respond_with(reply(json!({"id": 1})))
         .mount(&s)
         .await;
-    assert!(client(&s).plan("1").await.unwrap().days.is_empty());
+    assert_eq!(client(&s).plan("1").await.unwrap().days.len(), 0);
 }
 
 #[tokio::test]
@@ -83,7 +84,7 @@ async fn empty_id_makes_no_request() {
         client(&s).plan("").await.unwrap_err(),
         Error::InvalidInput(_)
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]

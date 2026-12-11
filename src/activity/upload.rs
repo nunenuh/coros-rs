@@ -103,25 +103,22 @@ impl Coros {
 
         let zip = store_zip(&format!("{md5}/{file_name}"), &bytes);
         let object = format!("fit_zip/{user_id}/{md5}.zip");
-        let (url, host) = match self.http().s3_override() {
-            Some(o) => {
-                let u = o
-                    .join(&object)
-                    .map_err(|e| Error::InvalidInput(e.to_string()))?;
-                let h = match u.port() {
-                    Some(p) => format!("{}:{p}", u.host_str().unwrap_or_default()),
-                    None => u.host_str().unwrap_or_default().to_string(),
-                };
-                (u, h)
-            }
-            None => {
-                let h = format!("{}.s3.{}.amazonaws.com", sts.bucket, sts.region);
-                (
-                    Url::parse(&format!("https://{h}/{object}"))
-                        .map_err(|e| Error::InvalidInput(e.to_string()))?,
-                    h,
-                )
-            }
+        let (url, host) = if let Some(o) = self.http().s3_override() {
+            let u = o
+                .join(&object)
+                .map_err(|e| Error::InvalidInput(e.to_string()))?;
+            let h = match u.port() {
+                Some(p) => format!("{}:{p}", u.host_str().unwrap_or_default()),
+                None => u.host_str().unwrap_or_default().to_string(),
+            };
+            (u, h)
+        } else {
+            let h = format!("{}.s3.{}.amazonaws.com", sts.bucket, sts.region);
+            (
+                Url::parse(&format!("https://{h}/{object}"))
+                    .map_err(|e| Error::InvalidInput(e.to_string()))?,
+                h,
+            )
         };
         let payload_hash = sha256_hex(&zip);
         let amz_date = chrono::Utc::now().format("%Y%m%dT%H%M%SZ").to_string();

@@ -74,8 +74,12 @@ async fn main() {
         let again = c.profile().await.expect("read");
         println!(
             "climb config: save {r:?}, extra equal = {}",
-            again.extra["climbConfig"].as_array().map(|a| a.len())
-                == first.extra["climbConfig"].as_array().map(|a| a.len())
+            again.extra["climbConfig"]
+                .as_array()
+                .map(std::vec::Vec::len)
+                == first.extra["climbConfig"]
+                    .as_array()
+                    .map(std::vec::Vec::len)
         );
     }
     if !same || !restored {

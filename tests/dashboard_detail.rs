@@ -1,3 +1,4 @@
+//! Tests for dashboard detail.
 use coros::{Coros, Error, Region, Session, SportType};
 use serde_json::{json, Value};
 use wiremock::matchers::{method, path};
@@ -107,7 +108,7 @@ async fn cycle_records_are_typed() {
     assert_eq!(a.day, Some(20_261_201));
     assert_eq!(a.sport, Some(SportType::from_code(203)));
     assert_eq!(r[0].records[1].sport, None);
-    assert!(r[1].records.is_empty());
+    assert_eq!(r[1].records.len(), 0);
 }
 
 #[tokio::test]

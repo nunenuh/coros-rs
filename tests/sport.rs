@@ -1,3 +1,4 @@
+//! Tests for sport.
 use coros::SportType;
 use std::collections::HashSet;
 

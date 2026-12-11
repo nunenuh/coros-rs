@@ -1,3 +1,4 @@
+//! Tests for daily metrics.
 use chrono::{Datelike, Duration, NaiveDate};
 use coros::{Coros, Error, Region, Session};
 use serde_json::json;

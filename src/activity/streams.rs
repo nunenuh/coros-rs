@@ -160,7 +160,7 @@ impl Coros {
         let info = raw
             .get("lapInfo")
             .cloned()
-            .unwrap_or_else(|| Value::Object(Default::default()));
+            .unwrap_or_else(|| Value::Object(serde_json::Map::new()));
         Ok(WindowStats {
             elev_gain_m: num(&info, "elevGain"),
             total_descent_m: num(&info, "totalDescent"),

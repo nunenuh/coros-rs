@@ -1,3 +1,4 @@
+//! Tests for workouts write.
 use coros::{Coros, DraftStep, Error, Region, Session, SportType, StepEnd, StepKind, WorkoutDraft};
 use serde_json::{json, Value};
 use wiremock::matchers::{method, path};
@@ -135,7 +136,7 @@ async fn invalid_drafts_make_no_request() {
             ..draft()
         },
         WorkoutDraft {
-            name: "".into(),
+            name: String::new(),
             ..draft()
         },
         WorkoutDraft {
@@ -164,7 +165,7 @@ async fn invalid_drafts_make_no_request() {
         c.update_workout("1", &cases[0]).await.unwrap_err(),
         Error::InvalidInput(_)
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]
@@ -204,7 +205,7 @@ async fn delete_with_empty_id_makes_no_request() {
         client(&s).delete_workout("").await.unwrap_err(),
         Error::InvalidInput(_)
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]
@@ -255,7 +256,7 @@ async fn only_supported_sports_are_accepted() {
         c.update_workout("1", &d).await.unwrap_err(),
         Error::InvalidInput(_)
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]
@@ -272,7 +273,7 @@ async fn huge_steps_are_refused() {
             Error::InvalidInput(_)
         ));
     }
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]
@@ -424,7 +425,7 @@ mod copy_estimate {
             c.estimate_workout("", day).await,
             Err(Error::InvalidInput(_))
         ));
-        assert!(s.received_requests().await.unwrap().is_empty());
+        assert_eq!(s.received_requests().await.unwrap().len(), 0);
     }
 
     #[tokio::test]
@@ -570,7 +571,7 @@ mod sports {
             let e = c.create_workout(bad).await.unwrap_err();
             assert!(matches!(e, Error::InvalidInput(_)), "{bad:?}");
         }
-        assert!(s.received_requests().await.unwrap().is_empty());
+        assert_eq!(s.received_requests().await.unwrap().len(), 0);
         let e = c
             .create_workout(&strength(vec![lift("9")]))
             .await

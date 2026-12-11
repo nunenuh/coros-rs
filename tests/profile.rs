@@ -1,3 +1,4 @@
+//! Tests for profile.
 use coros::{Coros, Region, Session};
 use serde_json::json;
 use wiremock::matchers::{method, path};
@@ -111,8 +112,8 @@ async fn zones_are_typed_in_order() {
 #[tokio::test]
 async fn missing_zone_data_gives_empty_zones() {
     let p = read(json!({"nickname": "R"})).await.unwrap();
-    assert!(p.zones.lthr_zones.is_empty());
-    assert!(p.zones.pace_zones.is_empty());
+    assert_eq!(p.zones.lthr_zones.len(), 0);
+    assert_eq!(p.zones.pace_zones.len(), 0);
     assert_eq!(p.zones.lthr_bpm, None);
     assert_eq!(p.zones.lthr_range, None);
     assert_eq!(p.hr_zone_type, None);
@@ -129,7 +130,7 @@ async fn bad_zone_entries_are_skipped_not_errors() {
     .unwrap();
     assert_eq!(p.zones.lthr_zones.len(), 1);
     assert_eq!(p.zones.lthr_zones[0].bpm, 128.0);
-    assert!(p.zones.pace_zones.is_empty());
+    assert_eq!(p.zones.pace_zones.len(), 0);
     assert_eq!(p.zones.lthr_range, None);
 }
 

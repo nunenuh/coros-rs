@@ -41,3 +41,47 @@ dotenvy = "0.15"
 # `md-5` is imported as `md5` (the crate's library name), which cargo-machete cannot see.
 [package.metadata.cargo-machete]
 ignored = ["md-5"]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Every fallible method returns `Error`, and the README and docs say what it holds; repeating
+# `# Errors` and `# Panics` on every method would only be noise.
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# Adding `#[must_use]` to a public method or builder changes how callers are warned: it is an API
+# decision for a minor release, not a lint fix.
+must_use_candidate = "allow"
+return_self_not_must_use = "allow"
+# Changing `String` or `Vec` arguments to references would change the public signatures (1.x).
+needless_pass_by_value = "allow"
+# COROS sends centimetres, centiseconds, degrees x 1e7 and similar integers; the casts are the
+# documented unit conversions and the values are range-checked where they could overflow.
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_sign_loss = "allow"
+cast_precision_loss = "allow"
+cast_lossless = "allow"
+# Ids and timestamps in tests are copied from real replies; underscores would hide the match.
+unreadable_literal = "allow"
+# Numbers in tests are recorded, not computed.
+float_cmp = "allow"
+# The endpoint tables and the test fixtures are long on purpose.
+too_many_lines = "allow"
+similar_names = "allow"
+many_single_char_names = "allow"
+# Field names such as `ati`, `cti`, `tib` are COROS's own and stay as they are.
+struct_field_names = "allow"
+module_name_repetitions = "allow"
+doc_markdown = "allow"
+# Hex of a 16 or 32 byte hash: building the string with `format!` per byte is clear and tiny.
+format_collect = "allow"
+# Local helper items next to the code that uses them, in `save` and in tests.
+items_after_statements = "allow"
+# Tests match the one variant they expect and panic on anything else.
+match_wildcard_for_single_variants = "allow"
+# Test helpers keep one async signature so call sites do not change.
+unused_async = "allow"

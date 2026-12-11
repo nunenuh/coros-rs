@@ -1,3 +1,4 @@
+//! Tests for plans write.
 use coros::{Coros, Error, PlanDraft, PlanDraftDay, Region, Session};
 use serde_json::{json, Value};
 use wiremock::matchers::{method, path, path_regex};
@@ -120,7 +121,7 @@ async fn invalid_drafts_make_no_request() {
         PlanDraft {
             days: vec![PlanDraftDay {
                 offset_day: 0,
-                workout_id: "".into(),
+                workout_id: String::new(),
             }],
             ..draft()
         },
@@ -131,7 +132,7 @@ async fn invalid_drafts_make_no_request() {
             "{b:?}"
         );
     }
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]
@@ -153,7 +154,7 @@ async fn delete_with_empty_id_makes_no_request() {
         client(&s).delete_plan("").await.unwrap_err(),
         Error::InvalidInput(_)
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 mod sync {
@@ -244,7 +245,7 @@ mod sync {
                 Err(Error::InvalidInput(_))
             ));
         }
-        assert!(s.received_requests().await.unwrap().is_empty());
+        assert_eq!(s.received_requests().await.unwrap().len(), 0);
     }
 
     #[tokio::test]
@@ -363,7 +364,7 @@ mod copy_update {
             c.update_plan("p1", &PlanEdit::new()).await,
             Err(Error::InvalidInput(_))
         ));
-        assert!(s.received_requests().await.unwrap().is_empty());
+        assert_eq!(s.received_requests().await.unwrap().len(), 0);
     }
 
     #[tokio::test]

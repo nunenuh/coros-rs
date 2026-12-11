@@ -1,3 +1,4 @@
+//! Tests for login.
 use coros::{Error, Http, LoginMethod, Session};
 use serde::Deserialize;
 use serde_json::json;

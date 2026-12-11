@@ -1,3 +1,4 @@
+//! Tests for activity streams.
 use coros::{ActivityDetail, Coros, Error, Region, Session, SportType};
 use serde_json::{json, Value};
 use wiremock::matchers::{method, path, query_param, query_param_is_missing};
@@ -106,7 +107,7 @@ async fn missing_arrays_give_no_points() {
         .activity_streams("42", SportType::Run, None)
         .await
         .unwrap();
-    assert!(st.points.is_empty());
+    assert_eq!(st.points.len(), 0);
     assert_eq!(st.level, None);
 }
 
@@ -134,7 +135,7 @@ async fn bad_input_makes_no_request() {
         c.activity_window("42", SportType::Run, 10, 10).await,
         Err(Error::InvalidInput(_))
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]

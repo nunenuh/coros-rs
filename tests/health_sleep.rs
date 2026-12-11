@@ -1,3 +1,4 @@
+//! Tests for health sleep.
 use chrono::NaiveDate;
 use coros::{Coros, Error, Region, Session};
 use serde_json::json;
@@ -192,7 +193,7 @@ async fn needs_credentials_and_a_sane_range() {
         c.sleep(day(2020, 1, 1), day(2026, 12, 1)).await,
         Err(Error::InvalidInput(_))
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]
@@ -210,7 +211,7 @@ async fn empty_range_gives_no_nights() {
         .sleep(day(2026, 12, 1), day(2026, 12, 1))
         .await
         .unwrap();
-    assert!(n.is_empty());
+    assert_eq!(n.len(), 0);
 }
 
 #[tokio::test]

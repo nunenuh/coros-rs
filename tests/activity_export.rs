@@ -1,3 +1,4 @@
+//! Tests for activity export.
 use coros::{Coros, Error, ExportFileType, Region, Session};
 use serde_json::json;
 use wiremock::matchers::{body_json, method, path};
@@ -89,5 +90,5 @@ async fn a_bad_email_makes_no_request() {
             "{email}"
         );
     }
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }

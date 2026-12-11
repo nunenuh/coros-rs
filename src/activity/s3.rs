@@ -35,7 +35,7 @@ pub(crate) struct Signing<'a> {
 /// The `Authorization` header value for a request with no query string.
 pub(crate) fn authorization(s: &Signing<'_>) -> String {
     let mut headers: Vec<(&str, &str)> = s.headers.to_vec();
-    headers.sort();
+    headers.sort_unstable();
     let canonical_headers: String = headers
         .iter()
         .map(|(k, v)| format!("{k}:{}\n", v.trim()))

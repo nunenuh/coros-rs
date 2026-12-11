@@ -1,3 +1,4 @@
+//! Tests for messages.
 use coros::{Coros, Error, MessageQuery, Region, Session};
 use serde_json::json;
 use wiremock::matchers::{body_json, method, path};
@@ -72,7 +73,7 @@ async fn list_filters_are_sent_and_bad_input_is_refused() {
         read: Some(false),
         types: vec![3, 4],
     };
-    assert!(c.messages(&q).await.unwrap().is_empty());
+    assert_eq!(c.messages(&q).await.unwrap().len(), 0);
     for size in [0, 101] {
         let q = MessageQuery {
             size,

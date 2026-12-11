@@ -1,3 +1,4 @@
+//! Tests for hardening.
 use coros::{Coros, Error, Region};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -41,7 +42,7 @@ async fn redirects_are_not_followed() {
         .unwrap();
     let e = c.profile().await.unwrap_err();
     assert!(matches!(e, Error::Status { status: 302, .. }), "{e:?}");
-    assert!(other.received_requests().await.unwrap().is_empty());
+    assert_eq!(other.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]

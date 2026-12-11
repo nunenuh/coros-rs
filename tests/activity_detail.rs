@@ -1,3 +1,4 @@
+//! Tests for activity detail.
 use coros::{Coros, Error, Region, Session, SportType};
 use serde_json::{json, Value};
 use wiremock::matchers::{method, path, query_param};
@@ -47,7 +48,7 @@ async fn strength_without_laps_is_ok() {
     let s = MockServer::start().await;
     serve(&s, json!({"summary": {"labelId": "9", "sportType": 402}})).await;
     let d = client(&s).activity("9", SportType::Strength).await.unwrap();
-    assert!(d.laps.is_empty());
+    assert_eq!(d.laps.len(), 0);
 }
 
 #[tokio::test]
@@ -82,7 +83,7 @@ async fn empty_id_makes_no_request() {
     let s = MockServer::start().await;
     let e = client(&s).activity("", SportType::Run).await.unwrap_err();
     assert!(matches!(e, Error::InvalidInput(_)));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]

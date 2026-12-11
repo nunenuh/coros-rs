@@ -1,3 +1,4 @@
+//! Tests for facade.
 use coros::{Coros, Error, Region, Session};
 use serde::Deserialize;
 use serde_json::json;

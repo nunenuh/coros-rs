@@ -1,3 +1,4 @@
+//! Tests for activity delete.
 use coros::{Coros, Error, Region, Session, SportType};
 use serde_json::json;
 use wiremock::matchers::{method, path, query_param};
@@ -39,7 +40,7 @@ async fn empty_id_makes_no_request() {
             .unwrap_err(),
         Error::InvalidInput(_)
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]
@@ -55,7 +56,7 @@ async fn ids_with_separators_are_refused() {
             "{bad}"
         );
     }
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]
