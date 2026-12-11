@@ -107,7 +107,7 @@ async fn missing_arrays_give_no_points() {
         .activity_streams("42", SportType::Run, None)
         .await
         .unwrap();
-    assert!(st.points.is_empty());
+    assert_eq!(st.points.len(), 0);
     assert_eq!(st.level, None);
 }
 
