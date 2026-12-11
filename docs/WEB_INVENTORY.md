@@ -20,8 +20,8 @@ Every API path found in the COROS Training Hub web app's JavaScript (267 chunks 
 | `/account/resetPassword/v2` | not used |
 | `/account/sendResetPasswordEmail` | not used |
 | `/account/sendResetPasswordEmailV2` | not used |
-| `/account/setclimbconfig` | not used |
-| `/account/update` | not used |
+| `/account/setclimbconfig` | used |
+| `/account/update` | used |
 | `/account/verifyCaptcha` | not used |
 | `/activity/createExportTask` | not used |
 | `/activity/delete` | used |
@@ -64,7 +64,7 @@ Every API path found in the COROS Training Hub web app's JavaScript (267 chunks 
 | `/leavingmessage/list` | not used (team/coach) |
 | `/leavingmessage/listwithoutread` | not used (team/coach) |
 | `/profile/private/query` | not supported: dashboard and analyse widget layout (`analyseProfileList`, `dashboardProfileList`), no zones |
-| `/profile/private/save` | not used |
+| `/profile/private/save` | not supported: stores a team competition board layout (`competitionBoardProfile`), a team feature |
 | `/profile/public/query` | not supported: returned no data on a real account (the web app uses it as an activity category list) |
 | `/share/query` | not used |
 | `/share/user/query` | not used |

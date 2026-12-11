@@ -43,3 +43,11 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | `GET /account/query` -> `data.zoneData` | confirmed (US). `lthr`, `lthrRange [low, high]`, `lthrZone` (6 x `{index, hr, ratio}`), `maxHr`/`maxHrZone` (6), `rhr`/`rhrZone` (6), `ltsp` (threshold pace, s/km), `ltspRange`, `ltspZone` (7 x `{index, pace, ratio}`), `ftp`, `ftpRange`, `cyclePowerZone` (7 x `{index, power, ratio}`); also `hrZoneType`, `maxHr`, `rhr`. Entries are boundaries as sent; lower-versus-upper edge not confirmed |
 | `GET /profile/private/query` | confirmed (US): display layout only (`analyseProfileList`, `dashboardProfileList`, `activityProfileList`, `activityDetailLapList`: lists of `{type, display, orderOfDisplay, orderOfDefault}`); no zones |
 | `GET /profile/public/query` | confirmed (US): empty `data` |
+
+## Profile writes
+
+| Endpoint | Status |
+|---|---|
+| `POST /account/update` (WRITE, multipart form) | confirmed (US) for FTP and power zones. Fields from the web app's own code: `ftp` + `cyclePowerZone` (JSON `[{index, ratio}]`); `hrZoneType` 3 + `lthr` + `lthrZone` + `hasHrCalibrated=1`; 1 + `maxHr` + `maxHrZone` + `hasHrCalibrated=1`; 2 + `maxHr` + `rhr` + `rhrZone`; `ltsp` + `ltspZone`; `nickname`, `gender`, `birthday` (YYYYMMDD), `countryCode`, `stature`, `weight`, `unit` (0 metric), `temperatureUnit`, `profile`, `avatar`; privacy `allowCoachEditing`, `allowMembersView`, `showActivityMap` (1 yes, 2 no). Zones go as ratios; COROS computes the values. Reply `{result:"0000"}` |
+| `POST /account/setclimbconfig` (WRITE, JSON) | confirmed (US), unchanged values. Body `{climbConfig:[{sportType, gradingSystem, gradeIndex, gradeSystemVersion:1}]}`; the web app sends sport types 6 and 7 |
+| `POST /profile/private/save` | not supported: JSON `{competitionBoardProfile: <json string>}`, a team competition board layout |

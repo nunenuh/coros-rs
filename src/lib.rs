@@ -12,6 +12,7 @@ mod http;
 mod lenient;
 mod mobile;
 mod profile;
+mod profile_write;
 mod region;
 mod session;
 mod sport;
@@ -28,6 +29,7 @@ pub use health::{Analyse, Dashboard, DayMetrics, Hrv, RacePrediction, SleepNight
 #[doc(hidden)]
 pub use http::{Http, MAX_API_BYTES, MAX_DOWNLOAD_BYTES};
 pub use profile::{HrBoundary, PaceBoundary, PowerBoundary, Profile, Zones};
+pub use profile_write::{ClimbConfig, ProfileUpdate};
 pub use region::Region;
 pub use session::Session;
 pub use sport::SportType;
