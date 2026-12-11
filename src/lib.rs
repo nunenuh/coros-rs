@@ -10,6 +10,7 @@ mod experimental;
 mod health;
 mod http;
 mod lenient;
+mod messages;
 mod mobile;
 mod profile;
 mod profile_write;
@@ -33,6 +34,7 @@ pub use health::{
 };
 #[doc(hidden)]
 pub use http::{Http, MAX_API_BYTES, MAX_DOWNLOAD_BYTES};
+pub use messages::{Message, MessageQuery, UnreadCount, MAX_MESSAGES};
 pub use profile::{HrBoundary, PaceBoundary, PowerBoundary, Profile, Zones};
 pub use profile_write::{ClimbConfig, ProfileUpdate};
 pub use region::Region;
