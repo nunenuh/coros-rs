@@ -52,7 +52,7 @@ async fn mount_ok(s: &MockServer) {
     Mock::given(method("POST"))
         .and(path("/training/program/calculate"))
         .respond_with(reply(
-            json!({"name": "Easy 3", "calc": true, "exercises": [1, 2, 3]}),
+            json!({"planDistance": "3000", "planDuration": 900, "planTrainingLoad": 40, "planSets": 3, "exerciseBarChart": [1, 2, 3]}),
         ))
         .mount(s)
         .await;
@@ -87,9 +87,15 @@ async fn create_calls_calculate_then_add_and_returns_the_id() {
     assert_eq!(ex[1]["targetValueExtend"], 150);
     let add: Value = serde_json::from_slice(&reqs[1].body).unwrap();
     assert_eq!(
-        add["calc"], true,
-        "the calculated program is what gets added"
+        add["distance"], "3000",
+        "plan* values are copied onto the program"
     );
+    assert_eq!(add["duration"], 900);
+    assert_eq!(add["trainingLoad"], 40);
+    assert_eq!(add["totalSets"], 3);
+    assert_eq!(add["exerciseBarChart"], json!([1, 2, 3]));
+    assert_eq!(add["name"], "Easy 3", "the draft is kept");
+    assert!(add.get("planDistance").is_none());
 }
 
 #[tokio::test]
@@ -207,7 +213,7 @@ async fn update_keeps_the_id() {
         .unwrap();
     let body: Value = serde_json::from_slice(&upd.body).unwrap();
     assert_eq!(body["id"], "9");
-    assert_eq!(body["calc"], true);
+    assert_eq!(body["duration"], 900);
 }
 
 #[tokio::test]

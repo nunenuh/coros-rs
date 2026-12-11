@@ -7,7 +7,7 @@ A Rust client for COROS Training Hub (login, activities, FIT download, health an
 
 ## Status
 
-**Mostly research.** Endpoints, parameters and reply shapes come from reading other people's code and notes. On 2026-12-11 the read methods marked "yes" below were run once against a real US-region account (reads only, nothing written). Everything else, every write included, has never run against COROS. Each request is pinned by
+**Mostly research.** Endpoints, parameters and reply shapes come from reading other people's code and notes. On 2026-12-11 the read methods marked "yes" below were run once against a real US-region account (reads only, nothing written). The workout and calendar writes marked "yes" were run once and cleaned up. Everything else has never run against COROS. Each request is pinned by
 tests against a fake server (no test calls the real COROS), which proves the client does what it
 intends, not that COROS accepts it. Expect wrong paths, parameters and shapes until the probe run
 in the plan has been done with a real account. Nothing is released to crates.io.
@@ -20,12 +20,14 @@ in the plan has been done with a real account. Nothing is released to crates.io.
 | Profile | `profile` | read | yes |
 | Activities | `activities`, `activities_page`, `activity`, `export_url` | read | yes |
 | Activities | `download`, `download_to` | read | yes (FIT and GPX) |
-| Activities | `upload_fit`, `upload_fit_file` | write; likely incomplete (the reference client stages through a zip and object storage) | no |
-| Activities | `delete_activity` | write, permanent | no |
+| Activities | `upload_fit`, `upload_fit_file` | write; likely incomplete (the reference client stages through a zip and object storage) | no (deliberately not run: a re-upload could change real activities) |
+| Activities | `delete_activity` | write, permanent | no (deliberately not run: it would remove a real activity) |
 | Health | `dashboard`, `daily_metrics`, `analyse` | read | yes (`analyse` only gives the load ratio; no VO2max or LTHR in that reply) |
 | Training | `workouts`, `workout`, `plans`, `plan`, `exercises` | read | yes (`PlanDay::workout_id` is empty on real data) |
-| Training | `schedule` | read | call works, calendar was empty so the shape is unconfirmed |
-| Training | `create_workout`, `update_workout`, `delete_workout`, `create_plan`, `delete_plan`, `schedule_workout`, `unschedule` | write | no |
+| Training | `schedule` | read | yes |
+| Training | `duplicate_workout`, `rename_workout`, `delete_workout`, `schedule_workout`, `unschedule` | write | yes (run with `examples/write_check`; cleaned up, library and calendar back to start) |
+| Training | `create_workout`, `update_workout` (from a draft) | write | tried: rejected with 1001, nothing created; use `duplicate_workout` |
+| Training | `create_plan`, `delete_plan` | write | no (not tried) |
 | Two-factor | `begin_login`, `send_code`, `verify` (feature `experimental`) | write (login) | no |
 
 Login sends bcrypt `p1`/`p2` by default (what the production web client sends); `LoginMethod::Md5`
