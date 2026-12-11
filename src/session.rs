@@ -10,6 +10,10 @@ use std::path::Path;
 pub struct Session {
     pub(crate) access_token: String,
     pub(crate) user_id: String,
+    /// The `Cookie` header value COROS needs to refresh the token; only set by a login that
+    /// asked to be remembered. A secret, like the token.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) refresh_cookies: Option<String>,
 }
 
 impl Session {
@@ -18,7 +22,12 @@ impl Session {
         Self {
             access_token: access_token.into(),
             user_id: user_id.into(),
+            refresh_cookies: None,
         }
+    }
+    /// Whether this session holds what a token refresh needs (a login with `remember_me`).
+    pub fn can_refresh(&self) -> bool {
+        self.refresh_cookies.is_some()
     }
     /// The COROS user id.
     pub fn user_id(&self) -> &str {
@@ -77,6 +86,7 @@ impl fmt::Debug for Session {
         f.debug_struct("Session")
             .field("user_id", &self.user_id)
             .field("access_token", &"<hidden>")
+            .field("can_refresh", &self.can_refresh())
             .finish()
     }
 }

@@ -23,6 +23,7 @@ struct Inner {
     http: Http,
     creds: Option<(String, String)>,
     method: crate::LoginMethod,
+    remember: bool,
     session: Mutex<Option<Session>>,
     mobile_token: Mutex<Option<String>>,
 }
@@ -36,6 +37,7 @@ pub struct CorosBuilder {
     pub(crate) session: Option<Session>,
     pub(crate) creds: Option<(String, String)>,
     pub(crate) method: crate::LoginMethod,
+    pub(crate) remember: bool,
     pub(crate) s3_override: Option<url::Url>,
 }
 
@@ -88,6 +90,12 @@ impl CorosBuilder {
         self.method = m;
         self
     }
+    /// Ask COROS to remember the login (`rmbm`), so the session can be renewed with
+    /// [`Coros::refresh`] and is renewed automatically when the token expires. Off by default.
+    pub fn remember_me(mut self, yes: bool) -> Self {
+        self.remember = yes;
+        self
+    }
     /// Send S3 uploads to this base instead of AWS. For tests against a fake server.
     #[doc(hidden)]
     pub fn s3_endpoint(mut self, url: url::Url) -> Self {
@@ -113,6 +121,7 @@ impl CorosBuilder {
             self.creds,
             self.session,
             self.method,
+            self.remember,
         ))
     }
     /// Log in now and return a ready client.
@@ -142,6 +151,7 @@ impl Coros {
             session: None,
             creds: None,
             method: crate::LoginMethod::default(),
+            remember: false,
             s3_override: None,
         }
     }
@@ -152,7 +162,7 @@ impl Coros {
         creds: Option<(String, String)>,
         session: Option<Session>,
     ) -> Self {
-        Self::from_parts_with(http, creds, session, crate::LoginMethod::default())
+        Self::from_parts_with(http, creds, session, crate::LoginMethod::default(), false)
     }
 
     pub(crate) fn from_parts_with(
@@ -160,12 +170,14 @@ impl Coros {
         creds: Option<(String, String)>,
         session: Option<Session>,
         method: crate::LoginMethod,
+        remember: bool,
     ) -> Self {
         Self {
             inner: Arc::new(Inner {
                 http,
                 creds,
                 method,
+                remember,
                 session: Mutex::new(session),
                 mobile_token: Mutex::new(None),
             }),
@@ -192,9 +204,18 @@ impl Coros {
             self.relogin().await?;
         }
         match f(self.session()).await {
-            Err(Error::TokenInvalid) if self.inner.creds.is_some() => {
-                self.relogin().await?;
-                f(self.session()).await
+            Err(Error::TokenInvalid) => {
+                // Renew with the refresh cookies first; a failed refresh falls through to a
+                // fresh login when credentials are held.
+                if self.session().is_some_and(|s| s.can_refresh()) && self.refresh().await.is_ok() {
+                    return f(self.session()).await;
+                }
+                if self.inner.creds.is_some() {
+                    self.relogin().await?;
+                    f(self.session()).await
+                } else {
+                    Err(Error::TokenInvalid)
+                }
             }
             other => other,
         }
@@ -352,12 +373,60 @@ impl Coros {
 
     async fn relogin(&self) -> Result<()> {
         let (email, password) = self.inner.creds.as_ref().expect("checked by callers");
-        let s = self
-            .inner
-            .http
-            .login_with(email, password, self.inner.method)
-            .await?;
+        let s = if self.inner.remember {
+            self.inner
+                .http
+                .login_remembered(email, password, self.inner.method)
+                .await?
+        } else {
+            self.inner
+                .http
+                .login_with(email, password, self.inner.method)
+                .await?
+        };
         *self.inner.session.lock().unwrap() = Some(s);
         Ok(())
+    }
+
+    /// Renew the access token with the refresh cookies (`POST /account/refresh`).
+    ///
+    /// Needs a session from a login made with [`CorosBuilder::remember_me`]. COROS answers with
+    /// a **new** token and rotates the cookies; the old token stops working at once, so every
+    /// clone of this client picks the new one up, but another process holding the old token
+    /// does not. Save the session again afterwards if you persist it.
+    pub async fn refresh(&self) -> Result<()> {
+        let session = self.session().ok_or(Error::TokenInvalid)?;
+        let Some(cookies) = session.refresh_cookies.as_deref() else {
+            return Err(Error::InvalidInput(
+                "the session has no refresh cookies; log in with remember_me(true)".into(),
+            ));
+        };
+        let (token, jar) = self.inner.http.refresh_token(cookies).await?;
+        let mut renewed = Session::new(token, session.user_id.clone());
+        renewed.refresh_cookies = Some(crate::http::cookie_header(&jar));
+        *self.inner.session.lock().unwrap() = Some(renewed);
+        Ok(())
+    }
+
+    /// End the session at COROS (`POST /account/logout`) and forget it here.
+    ///
+    /// A token that is already invalid counts as logged out. Later calls log in again if
+    /// credentials are held; otherwise they fail with [`Error::TokenInvalid`].
+    pub async fn logout(&self) -> Result<()> {
+        let Some(session) = self.session() else {
+            return Ok(());
+        };
+        let r: Result<serde_json::Value> = self
+            .inner
+            .http
+            .post_query("/account/logout", &[], Some(&session))
+            .await;
+        match r {
+            Ok(_) | Err(Error::TokenInvalid) => {
+                *self.inner.session.lock().unwrap() = None;
+                Ok(())
+            }
+            Err(e) => Err(e),
+        }
     }
 }

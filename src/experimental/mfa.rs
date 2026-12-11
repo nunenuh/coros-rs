@@ -78,6 +78,7 @@ impl PendingLogin {
             Some(self.creds),
             Some(session),
             self.method,
+            false,
         ))
     }
 }
@@ -120,6 +121,7 @@ impl CorosBuilder {
                 Some(creds),
                 Some(session),
                 self.method,
+                false,
             )));
         }
         let text = |k: &str| crate::training::text(data.get(k)).filter(|s| !s.trim().is_empty());

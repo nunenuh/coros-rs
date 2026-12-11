@@ -284,6 +284,61 @@ impl Http {
         decode(path, req.send().await?).await
     }
 
+    /// Like [`Http::post_public`], also returning the cookies the reply set (name and value,
+    /// empty values dropped, later ones replacing earlier ones).
+    pub(crate) async fn post_public_cookies(
+        &self,
+        path: &str,
+        body: &Value,
+    ) -> Result<(Value, Vec<(String, String)>)> {
+        let url = self
+            .base
+            .join(path.trim_start_matches('/'))
+            .map_err(|e| Error::InvalidInput(e.to_string()))?;
+        let resp = self
+            .client
+            .post(url)
+            .header(
+                "YFHeader",
+                serde_json::json!({"language": "en-US"}).to_string(),
+            )
+            .json(body)
+            .send()
+            .await?;
+        let cookies = cookies_of(resp.headers(), &[]);
+        Ok((decode(path, resp).await?, cookies))
+    }
+
+    /// `POST /account/refresh` with only the refresh cookies (the web app sends no token).
+    /// Returns the new token and the cookies, which rotate on every call.
+    pub(crate) async fn refresh_token(
+        &self,
+        cookie_header: &str,
+    ) -> Result<(String, Vec<(String, String)>)> {
+        let url = self
+            .base
+            .join("account/refresh")
+            .map_err(|e| Error::InvalidInput(e.to_string()))?;
+        let resp = self
+            .client
+            .post(url)
+            .header("cookie", cookie_header)
+            .send()
+            .await?;
+        let old = parse_cookie_header(cookie_header);
+        let cookies = cookies_of(resp.headers(), &old);
+        let data: Value = decode("/account/refresh", resp).await?;
+        let token = data
+            .get("accessToken")
+            .and_then(Value::as_str)
+            .filter(|t| !t.is_empty())
+            .ok_or_else(|| Error::Api {
+                code: "no-token".into(),
+                message: "refresh returned no token".into(),
+            })?;
+        Ok((token.to_string(), cookies))
+    }
+
     /// POST to the phone-app API (its own host) and return the envelope's `data`.
     /// Sends the app's headers; `token` goes in the `accesstoken` header.
     pub(crate) async fn mobile_post(
@@ -428,4 +483,38 @@ fn is_private_host(u: &Url) -> bool {
         }
         _ => false,
     }
+}
+
+/// `name=value` pairs set by a reply, merged over `old`; an empty value removes the cookie.
+fn cookies_of(
+    headers: &reqwest::header::HeaderMap,
+    old: &[(String, String)],
+) -> Vec<(String, String)> {
+    let mut jar: Vec<(String, String)> = old.to_vec();
+    for v in headers.get_all(reqwest::header::SET_COOKIE) {
+        let Ok(text) = v.to_str() else { continue };
+        let Some((name, value)) = text.split(';').next().unwrap_or("").split_once('=') else {
+            continue;
+        };
+        jar.retain(|(n, _)| n != name.trim());
+        if !value.is_empty() {
+            jar.push((name.trim().to_string(), value.to_string()));
+        }
+    }
+    jar
+}
+
+fn parse_cookie_header(h: &str) -> Vec<(String, String)> {
+    h.split("; ")
+        .filter_map(|c| c.split_once('='))
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect()
+}
+
+/// A `Cookie` header value from pairs.
+pub(crate) fn cookie_header(jar: &[(String, String)]) -> String {
+    jar.iter()
+        .map(|(k, v)| format!("{k}={v}"))
+        .collect::<Vec<_>>()
+        .join("; ")
 }
