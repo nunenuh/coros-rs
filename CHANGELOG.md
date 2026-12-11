@@ -2,6 +2,7 @@
 
 ## Unreleased (toward 1.0.0)
 - Step 03: `activity_streams` (`POST /activity/detail/frequency/query`, optional centisecond window), `activity_window` (`GET /activity/detail/filter`, seconds) and `ActivityDetail::points()`. Units proven on a real account: timestamp centiseconds, distance centimetres to metres, GPS degrees x 1e7, heart 0 means none.
+- Step 04: `rename_activity` and `update_activity(&ActivityEdit)` (`POST /activity/update`: name as `{type:1, labelId, name}`, feeling and note as `{labelId, feelType, sportNote}`). Confirmed on a synthetic uploaded activity that was then deleted.
 
 ## v0.9.0 - 2026-12-11
 - `create_workout` and `update_workout` from a `WorkoutDraft` now work and are confirmed on a real US account (create, read back, update, delete). The old body was rejected (1001) because it used the activity sport code and no catalogue exercises. Steps are now built from COROS's catalogue exercises: time end in seconds, distance end in metres (sent as centimetres), heart-rate range in bpm (sent as bpm x 1000), no automatic rest between steps. `update_workout` now reads the saved program and replaces only its name and steps.

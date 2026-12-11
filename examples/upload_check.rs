@@ -263,6 +263,24 @@ async fn main() {
         println!("STOP: new activity is not the 2020 synthetic one; not deleting");
         return;
     }
+    // Edit only this synthetic activity, read it back, then it is deleted below.
+    let edit = coros::ActivityEdit::new()
+        .name("coros-rs edit check")
+        .feel(3)
+        .note("coros-rs edit check note");
+    println!("edit: {:?}", c.update_activity(&id, &edit).await);
+    if let Ok(d) = c.activity(&id, sport).await {
+        println!(
+            "read back: name={:?} feel={:?} note={:?}",
+            d.summary.as_ref().and_then(|s| s.name.clone()),
+            d.raw["sportFeelInfo"]["feelType"],
+            d.raw["sportFeelInfo"]["sportNote"]
+        );
+    }
+    for n in [100usize, 200, 201] {
+        let r = c.rename_activity(&id, &"n".repeat(n)).await;
+        println!("name of {n} chars: {r:?}");
+    }
     match c.delete_activity(&id, sport).await {
         Ok(()) => println!("delete: ok"),
         Err(e) => println!("delete: ERR {e}"),
