@@ -59,4 +59,28 @@ async fn main() {
             }
         }
     }
+    if let Ok(w) = c.workouts().await {
+        if let Some(w) = w.first() {
+            stat("workout detail", c.workout(&w.id).await);
+        }
+    }
+    if let Ok(p) = c.plans().await {
+        if let Some(p) = p.first() {
+            stat("plan detail", c.plan(&p.id).await);
+        }
+    }
+    if let Ok(list) = c.activities(&coros::ActivityQuery::default()).await {
+        if let Some(a) = list.first() {
+            for ft in [coros::FileType::Fit, coros::FileType::Gpx] {
+                match c.download(&a.label_id, a.sport, ft).await {
+                    Ok(b) => println!(
+                        "download {ft:?}: ok, {} bytes, starts {:02x?}",
+                        b.len(),
+                        &b[..b.len().min(4)]
+                    ),
+                    Err(e) => println!("download {ft:?}: ERR {e}"),
+                }
+            }
+        }
+    }
 }

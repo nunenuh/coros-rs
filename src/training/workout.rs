@@ -92,11 +92,11 @@ impl Coros {
             .collect())
     }
 
-    /// One workout with its steps (`POST /training/program/detail`).
+    /// One workout with its steps (`GET /training/program/detail`).
     pub async fn workout(&self, id: &str) -> Result<Workout> {
         super::check_id(id)?;
         let raw: Value = self
-            .post_json("/training/program/detail", &serde_json::json!({"id": id}))
+            .get_json("/training/program/detail", &[("id", id.to_string())])
             .await?;
         let mut steps: Vec<&Value> = list_of(&raw, &["exercises", "exerciseList"])
             .iter()

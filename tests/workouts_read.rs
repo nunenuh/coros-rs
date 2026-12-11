@@ -1,6 +1,6 @@
 use coros::{Coros, Error, Region, Session, SportType, Step};
 use serde_json::{json, Value};
-use wiremock::matchers::{body_partial_json, method, path};
+use wiremock::matchers::{body_partial_json, method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 fn client(s: &MockServer) -> Coros {
@@ -63,9 +63,9 @@ async fn list_empty_is_one_request() {
 #[tokio::test]
 async fn detail_orders_steps_and_keeps_unknown_as_other() {
     let s = MockServer::start().await;
-    Mock::given(method("POST"))
+    Mock::given(method("GET"))
         .and(path("/training/program/detail"))
-        .and(body_partial_json(json!({"id": "42"})))
+        .and(query_param("id", "42"))
         .respond_with(reply(json!({
             "id": 42, "name": "10x400", "sportType": 100,
             "exercises": [
@@ -110,7 +110,7 @@ async fn detail_orders_steps_and_keeps_unknown_as_other() {
 #[tokio::test]
 async fn detail_without_exercises_has_no_steps() {
     let s = MockServer::start().await;
-    Mock::given(method("POST"))
+    Mock::given(method("GET"))
         .respond_with(reply(json!({"id": 1})))
         .mount(&s)
         .await;

@@ -18,12 +18,12 @@ in the plan has been done with a real account. Nothing is released to crates.io.
 | Login | `LoginMethod::Md5`, `Session::save/load` | write (login) | no |
 | Profile | `profile` | read | yes |
 | Activities | `activities`, `activities_page`, `activity`, `export_url` | read | yes |
-| Activities | `download`, `download_to` | read | URL step yes, file bytes not downloaded |
+| Activities | `download`, `download_to` | read | yes (FIT and GPX) |
 | Activities | `upload_fit`, `upload_fit_file` | write; likely incomplete (the reference client stages through a zip and object storage) | no |
 | Activities | `delete_activity` | write, permanent | no |
 | Health | `dashboard`, `daily_metrics`, `analyse` | read | yes (`analyse` only gives the load ratio; no VO2max or LTHR in that reply) |
-| Training | `workouts`, `plans`, `exercises` | read | yes (list calls only) |
-| Training | `workout`, `plan`, `schedule` | read | not checked; the calendar was empty |
+| Training | `workouts`, `workout`, `plans`, `plan`, `exercises` | read | yes (`PlanDay::workout_id` is empty on real data) |
+| Training | `schedule` | read | call works, calendar was empty so the shape is unconfirmed |
 | Training | `create_workout`, `update_workout`, `delete_workout`, `create_plan`, `delete_plan`, `schedule_workout`, `unschedule` | write | no |
 | Two-factor | `begin_login`, `send_code`, `verify` (feature `experimental`) | write (login) | no |
 

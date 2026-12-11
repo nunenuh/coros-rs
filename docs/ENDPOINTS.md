@@ -11,12 +11,14 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | sport codes 100-104,200,201,300,301,402,10000 | research |
 | `GET /activity/query` | probed 2026-12-11, read only, US region |
 | `POST /activity/detail/query` (query params labelId, sportType) | probed 2026-12-11, read only, US region; reply is gzip-compressed; GET and a JSON body both return error 1001; `lapList` is groups with `lapItemList`; `summary` has no `labelId` |
-| `POST /activity/detail/download` then GET fileUrl (no token) | URL step probed 2026-12-11 (a URL came back); the file bytes were not downloaded |
+| `POST /activity/detail/download` then GET fileUrl (no token) | probed 2026-12-11, read only: FIT and GPX bytes downloaded (starting with the expected FIT header and `<?xml`) |
 | `GET /dashboard/query` | probed 2026-12-11, read only, US region; HRV, rhr and lthr live under `summaryInfo`; no race predictions in this reply |
 | `GET /analyse/dayDetail/query` | probed 2026-12-11, read only, US region (30 days returned data); the 168-day chunk size is still a guess |
 | `GET /analyse/query` | probed 2026-12-11, read only, US region; daily numbers are in the newest entry of `t7dayList`; no top-level VO2max, LTHR or stamina |
-| `POST /training/program/query`, `/training/program/detail` | list probed 2026-12-11, read only, US region (returned entries); detail not checked |
-| `POST /training/plan/query`, `/training/plan/detail` | list probed 2026-12-11, read only, US region (returned entries); detail not checked |
+| `POST /training/program/query` | probed 2026-12-11, read only, US region |
+| `GET /training/program/detail?id=` (was guessed as POST; POST returns 1001) | probed 2026-12-11, read only, US region |
+| `POST /training/plan/query` | probed 2026-12-11, read only, US region |
+| `GET /training/plan/detail?id=` (was guessed as POST; POST returns 1001) | probed 2026-12-11, read only, US region; days come from `entities` (`dayNo`) but the workout id key there is `planProgramId`, not `programId`, so `PlanDay::workout_id` is empty on real data; full entries are in `raw` |
 | `GET /training/schedule/query` | call succeeded but the calendar was empty, so the reply shape is unconfirmed |
 | `GET /training/exercise/query` (was guessed as POST) | probed 2026-12-11, read only, US region: returns the whole catalogue; a `sportType` filter with COROS sport codes returned nothing; POST with a JSON body returns 1001 |
 | `POST /training/program/calculate`, `add`, `update`, `delete` (WRITE; step-type codes guessed) | research, untested on a real account |
