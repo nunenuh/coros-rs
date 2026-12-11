@@ -114,7 +114,7 @@ impl WorkoutDraft {
 ///
 /// Confirmed on a real account: the reply carries `plan*` totals that the program
 /// stores under plain names.
-fn apply_calculation(program: &mut Value, calc: &Value) {
+pub(super) fn apply_calculation(program: &mut Value, calc: &Value) {
     if let Some(base) = program.as_object_mut() {
         for (to, from) in [
             ("distance", "planDistance"),
@@ -135,7 +135,7 @@ fn apply_calculation(program: &mut Value, calc: &Value) {
 }
 
 /// Keys that belong to the source workout and must not be sent when creating a copy.
-const COPY_RESET: [&str; 12] = [
+pub(super) const COPY_RESET: [&str; 12] = [
     "id",
     "userId",
     "createTimestamp",
@@ -199,7 +199,7 @@ impl Coros {
     }
 
     /// Read a saved workout's whole program (`GET /training/program/detail`).
-    async fn program(&self, id: &str) -> Result<Value> {
+    pub(super) async fn program(&self, id: &str) -> Result<Value> {
         self.get_json(
             "/training/program/detail",
             &[

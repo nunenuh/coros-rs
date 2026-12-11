@@ -85,4 +85,30 @@ async fn main() {
         println!("STOP: leaving workout {id} in place; remove it by hand (name starts 'coros-rs write check')");
     }
     println!("workouts after: {}", c.workouts().await.unwrap().len());
+    // Plan cycle: a library plan (not activated) from the source workout, then delete only that plan.
+    let plans_before: Vec<String> = c.plans().await.unwrap().into_iter().map(|p| p.id).collect();
+    match c
+        .create_plan(&coros::PlanDraft {
+            name: "coros-rs plan check (delete me)".into(),
+            days: vec![coros::PlanDraftDay {
+                offset_day: 0,
+                workout_id: source.id.clone(),
+            }],
+        })
+        .await
+    {
+        Ok(pid) => {
+            println!(
+                "create_plan: ok, plans {} -> {}",
+                plans_before.len(),
+                c.plans().await.unwrap().len()
+            );
+            match c.delete_plan(&pid).await {
+                Ok(()) => println!("delete_plan: ok"),
+                Err(e) => println!("delete_plan: ERR {e} (remove plan {pid} by hand)"),
+            }
+        }
+        Err(e) => println!("create_plan: ERR {e}"),
+    }
+    println!("plans after: {}", c.plans().await.unwrap().len());
 }

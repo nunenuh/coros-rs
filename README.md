@@ -19,14 +19,14 @@ intends, not that COROS accepts it. Anything marked "no" below may have wrong pa
 | Profile | `profile` | read | yes |
 | Activities | `activities`, `activities_page`, `activity`, `export_url` | read | yes |
 | Activities | `download`, `download_to` | read | yes (FIT and GPX) |
-| Activities | `upload_fit`, `upload_fit_file` | write; likely incomplete (the reference client stages through a zip and object storage) | no (deliberately not run: a re-upload could change real activities) |
-| Activities | `delete_activity` | write, permanent | no (deliberately not run: it would remove a real activity) |
+| Activities | `upload_fit`, `upload_fit_file` | write; known to be incomplete: the real flow is STS credentials, a zip, a signed S3 PUT, then `POST /activity/fit/import`, and the STS endpoint is not known | no |
+| Activities | `delete_activity(label_id, sport)` | write, permanent | partly: `GET /activity/delete` is accepted (`0000`) for an id that does not exist and every POST form fails; deleting a real activity was deliberately never run |
 | Health | `dashboard`, `daily_metrics`, `analyse` | read | yes (`analyse` only gives the load ratio; no VO2max or LTHR in that reply) |
 | Training | `workouts`, `workout`, `plans`, `plan`, `exercises` | read | yes (`PlanDay::workout_id` is empty on real data) |
 | Training | `schedule` | read | yes |
 | Training | `duplicate_workout`, `rename_workout`, `delete_workout`, `schedule_workout`, `unschedule` | write | yes (run with `examples/write_check`; cleaned up, library and calendar back to start) |
 | Training | `create_workout`, `update_workout` (from a draft) | write | tried: rejected with 1001, nothing created; use `duplicate_workout` |
-| Training | `create_plan`, `delete_plan` | write | no (not tried) |
+| Training | `create_plan`, `delete_plan` | write | yes (library plan only, never activated; cleaned up) |
 | Two-factor | `begin_login`, `send_code`, `verify` (feature `experimental`) | write (login) | no |
 
 Login sends bcrypt `p1`/`p2` by default (what the production web client sends); `LoginMethod::Md5`
@@ -36,7 +36,7 @@ method docs first.
 ## Install
 
 ```toml
-coros = "0.5"
+coros = "0.6"
 ```
 
 ## License
