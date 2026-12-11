@@ -1,5 +1,11 @@
 # coros-rs
 
+[![crates.io](https://img.shields.io/crates/v/coros.svg)](https://crates.io/crates/coros)
+[![docs.rs](https://img.shields.io/docsrs/coros)](https://docs.rs/coros)
+[![CI](https://github.com/nunenuh/coros-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/nunenuh/coros-rs/actions/workflows/ci.yml)
+[![MSRV](https://img.shields.io/badge/MSRV-1.88-blue)](Cargo.toml)
+[![License: MIT](https://img.shields.io/crates/l/coros.svg)](LICENSE)
+
 > **Unofficial.** Not affiliated with, endorsed by, or supported by COROS.
 > It talks to undocumented endpoints that COROS can change at any time.
 
@@ -55,6 +61,34 @@ Release check, 2026-12-11 (1.0.0): every example in `examples/` that has a "yes"
 ```toml
 coros = "1"
 ```
+
+## A first program
+
+```rust,no_run
+use coros::Coros;
+
+#[tokio::main]
+async fn main() -> coros::Result<()> {
+    // Log in once; `remember_me` lets the session refresh itself instead of logging in again.
+    let coros = Coros::builder().remember_me(true).login("me@example.com", "secret").await?;
+    let profile = coros.profile().await?;
+    println!("{profile:?}");
+    if let Some(session) = coros.session() {
+        session.save("session.json")?; // mode 0600; reload with Session::load
+    }
+    Ok(())
+}
+```
+
+Every login ends the previous web session, so reuse the saved session instead of logging in on every run.
+
+## Not confirmed yet
+
+These are not in 1.0 and have never run on a real account. Each has an open issue:
+
+- [v1.0.0 step 14/21: Two-factor and other login methods](https://github.com/nunenuh/coros-rs/issues/91)
+- [v1.1.0: EU and CN regions](https://github.com/nunenuh/coros-rs/issues/96)
+- [v1.1.0: Phone-app API inventory](https://github.com/nunenuh/coros-rs/issues/97)
 
 ## License
 

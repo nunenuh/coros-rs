@@ -1,4 +1,17 @@
 //! Unofficial Rust client for COROS Training Hub. Not affiliated with COROS.
+//!
+//! Log in, read activities, health and training data, and write workouts, plans and the calendar.
+//! Install with `cargo add coros`. COROS has no public API: this talks to the endpoints the
+//! Training Hub web app uses, and COROS can change them at any time. The Rust API is stable under
+//! semver from 1.0; what ran on a real account and what did not is in the
+//! [README status table](https://github.com/nunenuh/coros-rs#status).
+//!
+//! ```no_run
+//! # async fn run() -> coros::Result<()> {
+//! let coros = coros::Coros::builder().remember_me(true).login("me@example.com", "secret").await?;
+//! let profile = coros.profile().await?;
+//! # let _ = profile; Ok(()) }
+//! ```
 #![warn(missing_docs)]
 
 mod activity;
@@ -49,3 +62,8 @@ pub use training::{
 
 #[cfg(feature = "experimental")]
 pub use experimental::{LoginOutcome, PendingLogin};
+
+/// Compiles the README code blocks so the front page cannot rot (`cargo test --doc`).
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
