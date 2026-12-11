@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Docs: `docs/guide.md` (also the docs.rs front page, compiled by `cargo test --doc`), `stability.md`, `faq.md`, `architecture.md`, `real-account.md` and an index.
 - `Cargo.toml` now forbids `unsafe_code`, warns on `missing_docs` and enables clippy `pedantic`; every allowed lint has its reason written beside it. `Debug` output of `Session` and `CorosBuilder` now ends with `..` to show hidden fields. No change to the API (semver-checks passes).
 - README: badges, a first program (compiled by `cargo test --doc`, so it cannot rot) and a list of what is not confirmed yet, each linked to its issue. The docs.rs front page now starts with a summary, install line and the unofficial notice. No change to the API.
 - CI: doc, tests on three systems, minimum-Rust build with a freshly resolved lockfile, `cargo deny`, `cargo machete`, `cargo package`, coverage (floor 90%, measured 95%) and `cargo semver-checks` against the latest release; a weekly run; actions pinned by commit; Dependabot for cargo and Actions; CodeQL. `deny.toml` accepts the chrono advisory by ID (chrono dates are in the public API; review by 2027-06-01).
