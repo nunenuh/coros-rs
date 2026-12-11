@@ -22,6 +22,7 @@ intends, not that COROS accepts it. Anything marked "no" below may have wrong pa
 | Activities | `upload_fit`, `upload_fit_file` | write; STS credentials, a zip, a signed S3 PUT, then `POST /activity/fit/import`; US region only (EU and CN hosts are refused) | yes: a synthetic FIT became an activity on a real US account and was deleted again |
 | Activities | `delete_activity(label_id, sport)` | write, permanent | yes: `GET /activity/delete` removed a real (synthetic, uploaded) activity; every POST form fails |
 | Health | `dashboard`, `daily_metrics`, `analyse` | read | yes (`analyse` only gives the load ratio; no VO2max or LTHR in that reply) |
+| Health | `sleep(from, to)` | read; phone-app API with its own login (needs the account and password); deep, light, REM, awake, nap and sleep heart rate in minutes and bpm, no bedtime or wake time | yes (US region; 44 nights over 120 days) |
 | Training | `workouts`, `workout`, `plans`, `plan`, `exercises` | read | yes (`PlanDay::workout_id` is empty on real data) |
 | Training | `schedule` | read | yes |
 | Training | `duplicate_workout`, `rename_workout`, `delete_workout`, `schedule_workout`, `unschedule` | write | yes (run with `examples/write_check`; cleaned up, library and calendar back to start) |
@@ -36,7 +37,7 @@ method docs first.
 ## Install
 
 ```toml
-coros = "0.7"
+coros = "0.8"
 ```
 
 ## License

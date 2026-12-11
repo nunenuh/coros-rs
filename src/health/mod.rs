@@ -3,10 +3,12 @@
 mod analyse;
 mod daily;
 mod dashboard;
+mod sleep;
 
 pub use analyse::Analyse;
 pub use daily::{DayMetrics, MAX_RANGE_DAYS};
 pub use dashboard::{Dashboard, Hrv, RacePrediction};
+pub use sleep::SleepNight;
 
 /// A JSON value as a number: numbers and numeric strings.
 pub(crate) fn as_num(v: &serde_json::Value) -> Option<f64> {

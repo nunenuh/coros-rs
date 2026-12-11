@@ -24,6 +24,7 @@ struct Inner {
     creds: Option<(String, String)>,
     method: crate::LoginMethod,
     session: Mutex<Option<Session>>,
+    mobile_token: Mutex<Option<String>>,
 }
 
 /// Builds a [`Coros`] client.
@@ -166,6 +167,7 @@ impl Coros {
                 creds,
                 method,
                 session: Mutex::new(session),
+                mobile_token: Mutex::new(None),
             }),
         }
     }
@@ -263,6 +265,55 @@ impl Coros {
             self.inner.http.post_query(path, &q, s.as_ref()).await
         })
         .await
+    }
+
+    /// POST to the phone-app API with its own login (needs the credentials the client
+    /// was built with). Logs in on first use and once more on an expired token (1019).
+    pub(crate) async fn mobile_post(
+        &self,
+        path: &str,
+        body: &serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let Some((email, password)) = self.inner.creds.as_ref() else {
+            return Err(Error::InvalidInput(
+                "this call uses the phone-app login, which needs the account and password".into(),
+            ));
+        };
+        for attempt in 0..2 {
+            let cached = self.inner.mobile_token.lock().unwrap().clone();
+            let token = match cached {
+                Some(t) => t,
+                None => {
+                    let data = self
+                        .inner
+                        .http
+                        .mobile_post(
+                            "/coros/user/login",
+                            None,
+                            &crate::mobile::login_body(email, password)?,
+                        )
+                        .await?;
+                    let t = data
+                        .get("accessToken")
+                        .and_then(serde_json::Value::as_str)
+                        .filter(|t| !t.is_empty())
+                        .ok_or_else(|| Error::Api {
+                            code: "0000".into(),
+                            message: "mobile login returned no accessToken".into(),
+                        })?
+                        .to_string();
+                    *self.inner.mobile_token.lock().unwrap() = Some(t.clone());
+                    t
+                }
+            };
+            match self.inner.http.mobile_post(path, Some(&token), body).await {
+                Err(Error::TokenInvalid) if attempt == 0 => {
+                    *self.inner.mobile_token.lock().unwrap() = None;
+                }
+                other => return other,
+            }
+        }
+        Err(Error::TokenInvalid)
     }
 
     async fn relogin(&self) -> Result<()> {
