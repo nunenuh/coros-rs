@@ -114,6 +114,114 @@ impl Coros {
     }
 }
 
+/// What to change on a saved plan. Leave a field unset to keep it.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PlanEdit {
+    name: Option<String>,
+    overview: Option<String>,
+}
+
+impl PlanEdit {
+    /// An edit that changes nothing yet.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Set the title.
+    #[must_use]
+    pub fn name(mut self, name: &str) -> Self {
+        self.name = Some(name.to_string());
+        self
+    }
+
+    /// Set the overview text.
+    #[must_use]
+    pub fn overview(mut self, overview: &str) -> Self {
+        self.overview = Some(overview.to_string());
+        self
+    }
+}
+
+const MAX_PLAN_NAME_CHARS: usize = 200;
+
+fn check_plan_name(name: &str) -> Result<()> {
+    if name.trim().is_empty() || name.chars().count() > MAX_PLAN_NAME_CHARS {
+        return Err(Error::InvalidInput(format!(
+            "plan name must be 1 to {MAX_PLAN_NAME_CHARS} characters"
+        )));
+    }
+    Ok(())
+}
+
+impl Coros {
+    /// The plan as the web app's editor reads it (`supportRestExercise=1`), ready to send back.
+    async fn plan_body(&self, id: &str) -> Result<Value> {
+        let mut body: Value = self
+            .get_json(
+                "/training/plan/detail",
+                &[
+                    ("id", id.to_string()),
+                    ("supportRestExercise", "1".to_string()),
+                    ("region", self.region_id().to_string()),
+                ],
+            )
+            .await?;
+        // The web app drops this client-side field before it saves or copies a plan.
+        if let Some(Value::Array(weeks)) = body.get_mut("weekStages") {
+            for w in weeks {
+                if let Some(m) = w.as_object_mut() {
+                    m.remove("firstDayInWeek");
+                }
+            }
+        }
+        Ok(body)
+    }
+
+    /// Copy a saved plan under a new name (`POST /training/plan/copy`, query `id` and `region`,
+    /// body the plan as read). Returns the new plan's id.
+    pub async fn copy_plan(&self, id: &str, name: &str) -> Result<String> {
+        super::check_id(id)?;
+        check_plan_name(name)?;
+        let mut body = self.plan_body(id).await?;
+        body["name"] = json!(name.trim());
+        let q = [
+            ("id", id.to_string()),
+            ("region", self.region_id().to_string()),
+        ];
+        let reply: Value = self
+            .post_json_query("/training/plan/copy", &q, &body)
+            .await?;
+        text(Some(&reply))
+            .or_else(|| text(reply.get("id")))
+            .ok_or_else(|| Error::Api {
+                code: "no-id".into(),
+                message: "copy returned no plan id".into(),
+            })
+    }
+
+    /// Change a saved plan's name or overview (`POST /training/plan/update`, body the plan as
+    /// read with the change applied).
+    pub async fn update_plan(&self, id: &str, edit: &PlanEdit) -> Result<()> {
+        super::check_id(id)?;
+        if edit.name.is_none() && edit.overview.is_none() {
+            return Err(Error::InvalidInput("nothing to change".into()));
+        }
+        if let Some(n) = &edit.name {
+            check_plan_name(n)?;
+        }
+        let mut body = self.plan_body(id).await?;
+        if let Some(n) = &edit.name {
+            body["name"] = json!(n.trim());
+        }
+        if let Some(o) = &edit.overview {
+            body["overview"] = json!(o);
+        }
+        let _: Value = self.post_json("/training/plan/update", &body).await?;
+        Ok(())
+    }
+}
+
 /// How far a plan sync has got (`GET /training/plan/syncstatus`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PlanSyncState {

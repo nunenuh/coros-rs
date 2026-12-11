@@ -261,3 +261,139 @@ mod sync {
         assert!(matches!(e, Error::Api { .. }), "{e:?}");
     }
 }
+
+mod copy_update {
+    use coros::{Coros, Error, PlanEdit, Region, Session};
+    use serde_json::{json, Value};
+    use wiremock::matchers::{method, path, query_param};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
+
+    fn client(s: &MockServer) -> Coros {
+        Coros::builder()
+            .region(Region::Custom(s.uri().parse().unwrap()))
+            .session(Session::new("t", "u7"))
+            .build()
+            .unwrap()
+    }
+
+    fn ok(data: Value) -> ResponseTemplate {
+        ResponseTemplate::new(200).set_body_json(json!({"result": "0000", "data": data}))
+    }
+
+    async fn detail(s: &MockServer) {
+        Mock::given(method("GET"))
+            .and(path("/training/plan/detail"))
+            .and(query_param("id", "p1"))
+            .and(query_param("supportRestExercise", "1"))
+            .respond_with(ok(json!({
+                "id": "p1", "name": "Old", "overview": "o", "maxIdInPlan": 2,
+                "weekStages": [{"stage": 1, "firstDayInWeek": "20260101"}],
+                "entities": [{"idInPlan": 1}], "programs": [{"idInPlan": 1}]
+            })))
+            .mount(s)
+            .await;
+    }
+
+    async fn sent(s: &MockServer, p: &str) -> Value {
+        let reqs = s.received_requests().await.unwrap();
+        let r = reqs.iter().find(|r| r.url.path() == p).expect("request");
+        serde_json::from_slice(&r.body).unwrap()
+    }
+
+    #[tokio::test]
+    async fn copy_sends_the_plan_with_a_new_name() {
+        let s = MockServer::start().await;
+        detail(&s).await;
+        Mock::given(method("POST"))
+            .and(path("/training/plan/copy"))
+            .and(query_param("id", "p1"))
+            .and(query_param("region", "1"))
+            .respond_with(ok(json!("p2")))
+            .expect(1)
+            .mount(&s)
+            .await;
+        let id = client(&s).copy_plan("p1", " Copy ").await.unwrap();
+        assert_eq!(id, "p2");
+        let b = sent(&s, "/training/plan/copy").await;
+        assert_eq!(b["name"], "Copy");
+        assert_eq!(b["maxIdInPlan"], 2);
+        assert!(b["weekStages"][0].get("firstDayInWeek").is_none());
+    }
+
+    #[tokio::test]
+    async fn update_changes_only_what_is_asked() {
+        let s = MockServer::start().await;
+        detail(&s).await;
+        Mock::given(method("POST"))
+            .and(path("/training/plan/update"))
+            .respond_with(ok(Value::Null))
+            .expect(1)
+            .mount(&s)
+            .await;
+        client(&s)
+            .update_plan("p1", &PlanEdit::new().name("New"))
+            .await
+            .unwrap();
+        let b = sent(&s, "/training/plan/update").await;
+        assert_eq!(b["name"], "New");
+        assert_eq!(b["overview"], "o", "unchanged fields are kept");
+        assert_eq!(b["id"], "p1");
+        assert!(b["weekStages"][0].get("firstDayInWeek").is_none());
+    }
+
+    #[tokio::test]
+    async fn bad_input_makes_no_request() {
+        let s = MockServer::start().await;
+        let c = client(&s);
+        for name in ["", "  ", &"x".repeat(201)] {
+            assert!(matches!(
+                c.copy_plan("p1", name).await,
+                Err(Error::InvalidInput(_))
+            ));
+            assert!(matches!(
+                c.update_plan("p1", &PlanEdit::new().name(name)).await,
+                Err(Error::InvalidInput(_))
+            ));
+        }
+        assert!(matches!(
+            c.copy_plan("../x", "ok").await,
+            Err(Error::InvalidInput(_))
+        ));
+        assert!(matches!(
+            c.update_plan("p1", &PlanEdit::new()).await,
+            Err(Error::InvalidInput(_))
+        ));
+        assert!(s.received_requests().await.unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_copy_without_an_id_is_an_error() {
+        let s = MockServer::start().await;
+        detail(&s).await;
+        Mock::given(method("POST"))
+            .and(path("/training/plan/copy"))
+            .respond_with(ok(Value::Null))
+            .mount(&s)
+            .await;
+        let e = client(&s).copy_plan("p1", "x").await.unwrap_err();
+        assert!(matches!(e, Error::Api { .. }), "{e:?}");
+    }
+
+    #[tokio::test]
+    async fn rejection_comes_back_as_api() {
+        let s = MockServer::start().await;
+        detail(&s).await;
+        Mock::given(method("POST"))
+            .and(path("/training/plan/update"))
+            .respond_with(
+                ResponseTemplate::new(200).set_body_json(json!({"result": "1001", "message": "x"})),
+            )
+            .mount(&s)
+            .await;
+        let e = client(&s)
+            .update_plan("p1", &PlanEdit::new().overview("z"))
+            .await
+            .unwrap_err();
+        assert!(matches!(e, Error::Api { .. }), "{e:?}");
+    }
+}

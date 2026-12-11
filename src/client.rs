@@ -268,6 +268,22 @@ impl Coros {
             .await
     }
 
+    /// POST a JSON body with query parameters.
+    pub(crate) async fn post_json_query<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        query: &[(&str, String)],
+        body: &serde_json::Value,
+    ) -> Result<T> {
+        self.authed(|s| async move {
+            self.inner
+                .http
+                .post_json_query(path, query, body, s.as_ref())
+                .await
+        })
+        .await
+    }
+
     /// POST with query parameters and no body. `with_user` adds the session's `userId`.
     pub(crate) async fn post_query<T: DeserializeOwned>(
         &self,
