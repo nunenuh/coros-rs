@@ -92,3 +92,20 @@ async fn token_invalid_is_reported() {
         Error::TokenInvalid
     ));
 }
+
+#[tokio::test]
+async fn hrv_nested_under_summary_info_as_the_real_reply_has_it() {
+    let d = read(json!({
+        "summaryInfo": {
+            "rhr": 48, "lthr": 168,
+            "sleepHrvData": {"avgSleepHrv": 62, "sleepHrvBase": 58, "sleepHrvList": []}
+        }
+    }))
+    .await
+    .unwrap();
+    let h = d.hrv.unwrap();
+    assert_eq!(h.avg_ms, Some(62.0));
+    assert_eq!(h.baseline_ms, Some(58.0));
+    assert_eq!(d.resting_hr_bpm, Some(48.0));
+    assert!(d.race_predictions.is_empty());
+}

@@ -5,19 +5,20 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | Endpoint | Status |
 |---|---|
 | envelope `{result, message, data}`; 0000/1000 ok, 1019 token, 1030 credentials | research |
-| `POST /account/login` with `p1`/`p2` (bcrypt of the MD5 hex, default) | research: one source read the production bundle (CorosLink `docs/coros-login-protocol.md`, 2026-09-04); shape-checked 2026-12-11 with an invalid account (1030), never logged in |
+| `POST /account/login` with `p1`/`p2` (bcrypt of the MD5 hex, default) | **probed 2026-12-11: logs in on the US region**. Earlier note: one source read the production bundle (CorosLink `docs/coros-login-protocol.md`, 2026-09-04); shape-checked 2026-12-11 with an invalid account (1030), never logged in |
 | `POST /account/login` with `pwd` (MD5, opt-in) | research; shape-checked the same way (1030), never logged in |
-| `GET /account/query` (profile) | research |
+| `GET /account/query` (profile) | probed 2026-12-11, read only, US region |
 | sport codes 100-104,200,201,300,301,402,10000 | research |
-| `GET /activity/query` | research |
-| `POST /activity/detail/query` (query params labelId, sportType, userId; GET vs POST unconfirmed) | research |
-| `POST /activity/detail/download` then GET fileUrl (no token) | research |
-| `GET /dashboard/query` (field locations are guesses) | research |
-| `GET /analyse/dayDetail/query` (168-day chunk size is a safe guess) | research |
-| `GET /analyse/query` (field locations are guesses) | research |
-| `POST /training/program/query`, `/training/program/detail` | research |
-| `POST /training/plan/query`, `/training/plan/detail` (few sources; lower confidence) | research |
-| `GET /training/schedule/query`, `POST /training/exercise/query` | research |
+| `GET /activity/query` | probed 2026-12-11, read only, US region |
+| `POST /activity/detail/query` (query params labelId, sportType) | probed 2026-12-11, read only, US region; reply is gzip-compressed; GET and a JSON body both return error 1001; `lapList` is groups with `lapItemList`; `summary` has no `labelId` |
+| `POST /activity/detail/download` then GET fileUrl (no token) | URL step probed 2026-12-11 (a URL came back); the file bytes were not downloaded |
+| `GET /dashboard/query` | probed 2026-12-11, read only, US region; HRV, rhr and lthr live under `summaryInfo`; no race predictions in this reply |
+| `GET /analyse/dayDetail/query` | probed 2026-12-11, read only, US region (30 days returned data); the 168-day chunk size is still a guess |
+| `GET /analyse/query` | probed 2026-12-11, read only, US region; daily numbers are in the newest entry of `t7dayList`; no top-level VO2max, LTHR or stamina |
+| `POST /training/program/query`, `/training/program/detail` | list probed 2026-12-11, read only, US region (returned entries); detail not checked |
+| `POST /training/plan/query`, `/training/plan/detail` | list probed 2026-12-11, read only, US region (returned entries); detail not checked |
+| `GET /training/schedule/query` | call succeeded but the calendar was empty, so the reply shape is unconfirmed |
+| `GET /training/exercise/query` (was guessed as POST) | probed 2026-12-11, read only, US region: returns the whole catalogue; a `sportType` filter with COROS sport codes returned nothing; POST with a JSON body returns 1001 |
 | `POST /training/program/calculate`, `add`, `update`, `delete` (WRITE; step-type codes guessed) | research, untested on a real account |
 | `POST /training/schedule/update` (WRITE; status 3 = remove) | research, untested on a real account |
 | `POST /activity/fit/import` (WRITE; multipart; likely incomplete: the reference client stages a zip through object storage, so this direct upload may not be accepted) | research, untested on a real account |

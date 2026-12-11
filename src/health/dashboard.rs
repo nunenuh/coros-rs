@@ -43,8 +43,11 @@ impl Coros {
     /// Read the dashboard (`GET /dashboard/query`).
     pub async fn dashboard(&self) -> Result<Dashboard> {
         let raw: Value = self.get_json("/dashboard/query", &[]).await?;
+        // The real reply nests the HRV block under `summaryInfo`.
         let hrv = raw
-            .get("sleepHrvData")
+            .get("summaryInfo")
+            .and_then(|s| s.get("sleepHrvData"))
+            .or_else(|| raw.get("sleepHrvData"))
             .filter(|v| v.is_object())
             .map(|h| Hrv {
                 avg_ms: pick_num(h, &["avgSleepHrv", "avg"]),

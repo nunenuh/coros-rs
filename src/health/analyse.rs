@@ -23,11 +23,19 @@ impl Coros {
     /// Read the analyse summary (`GET /analyse/query`).
     pub async fn analyse(&self) -> Result<Analyse> {
         let raw: Value = self.get_json("/analyse/query", &[]).await?;
+        // The real reply keeps the daily numbers in `t7dayList`; the newest entry is last.
+        let latest = raw
+            .get("t7dayList")
+            .and_then(Value::as_array)
+            .and_then(|a| a.iter().rev().find(|e| e.is_object()))
+            .cloned()
+            .unwrap_or(Value::Null);
+        let find = |keys: &[&str]| pick_num(&latest, keys).or_else(|| pick_num(&raw, keys));
         Ok(Analyse {
-            vo2max: pick_num(&raw, &["vo2max", "vo2Max"]),
-            lthr_bpm: pick_num(&raw, &["lthr"]),
-            stamina_pct: pick_num(&raw, &["staminaLevel", "stamina"]),
-            load_ratio: pick_num(&raw, &["trainingLoadRatio", "tlr"]),
+            vo2max: find(&["vo2max", "vo2Max"]),
+            lthr_bpm: find(&["lthr"]),
+            stamina_pct: find(&["staminaLevel", "stamina"]),
+            load_ratio: find(&["trainingLoadRatio", "tlr"]),
             raw,
         })
     }

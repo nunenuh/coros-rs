@@ -52,13 +52,25 @@ impl Coros {
             ("sportType", sport.code().to_string()),
         ];
         let raw: Value = self.post_query("/activity/detail/query", &q, true).await?;
-        let summary = raw
-            .get("summary")
-            .and_then(|s| serde_json::from_value(s.clone()).ok());
+        // The real summary has no `labelId` (it is the id we asked for).
+        let summary = raw.get("summary").and_then(|s| {
+            let mut s = s.clone();
+            if let Value::Object(m) = &mut s {
+                m.entry("labelId")
+                    .or_insert_with(|| Value::String(label_id.to_string()));
+            }
+            serde_json::from_value(s).ok()
+        });
+        // The real `lapList` is a list of groups whose `lapItemList` holds the laps;
+        // an entry without that list is taken as a lap itself.
         let laps = match raw.get("lapList") {
             Some(Value::Array(a)) => a
                 .iter()
-                .filter_map(|l| serde_json::from_value(l.clone()).ok())
+                .flat_map(|g| match g.get("lapItemList") {
+                    Some(Value::Array(items)) => items.clone(),
+                    _ => vec![g.clone()],
+                })
+                .filter_map(|l| serde_json::from_value(l).ok())
                 .collect(),
             _ => Vec::new(),
         };

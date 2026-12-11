@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- First real-account read check (US region, 2026-12-11): bcrypt login works. Fixes: gzip replies are decoded (activity detail), `exercises()` is a GET with no sport argument, dashboard HRV is read from `summaryInfo`, `analyse` takes the newest `t7dayList` entry, activity detail summary needs no `labelId` and laps are flattened from `lapItemList`.
+- Example `typed_check` prints only counts of filled fields, never values.
 - Hardening: API replies are capped at `MAX_API_BYTES` (16 MB) and file downloads at `MAX_DOWNLOAD_BYTES` (512 MB); `Error::TooLarge`.
 - Hardening: ids passed to workout, plan and schedule calls must be letters, digits, `-` or `_`.
 - Hardening: redirects are never followed; `build()` rejects a custom region that is not https (or localhost http).

@@ -53,10 +53,10 @@ async fn strength_without_laps_is_ok() {
 #[tokio::test]
 async fn missing_or_bad_summary_is_none_not_error() {
     let s = MockServer::start().await;
-    serve(&s, json!({"summary": {"no": "id"}, "lapList": []})).await;
+    serve(&s, json!({"summary": "not an object", "lapList": []})).await;
     let d = client(&s).activity("9", SportType::Run).await.unwrap();
     assert!(d.summary.is_none());
-    assert_eq!(d.raw["summary"], json!({"no": "id"}));
+    assert_eq!(d.raw["summary"], json!("not an object"));
 }
 
 #[tokio::test]
@@ -106,4 +106,52 @@ async fn a_malformed_lap_is_skipped_not_fatal() {
     assert_eq!(d.laps.len(), 1);
     assert_eq!(d.laps[0].index, Some(2));
     assert_eq!(d.raw["lapList"].as_array().unwrap().len(), 3);
+}
+
+#[tokio::test]
+async fn gzip_compressed_reply_is_decoded() {
+    use flate2::{write::GzEncoder, Compression};
+    use std::io::Write;
+    let s = MockServer::start().await;
+    let body = json!({"result":"0000","data":run_fixture()}).to_string();
+    let mut gz = GzEncoder::new(Vec::new(), Compression::default());
+    gz.write_all(body.as_bytes()).unwrap();
+    Mock::given(method("POST"))
+        .and(path("/activity/detail/query"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .insert_header("content-encoding", "gzip")
+                .set_body_bytes(gz.finish().unwrap()),
+        )
+        .mount(&s)
+        .await;
+    let d = client(&s).activity("42", SportType::Run).await.unwrap();
+    assert_eq!(d.laps.len(), 5);
+}
+
+#[tokio::test]
+async fn real_shape_summary_without_label_id_and_grouped_laps() {
+    let s = MockServer::start().await;
+    serve(
+        &s,
+        json!({
+            "summary": {"sportType": 100, "distance": 5000, "totalTime": 1500, "avgHr": 150},
+            "lapList": [
+                {"type": 1, "lapDistance": 1000, "fastLapIndexList": [1],
+                 "lapItemList": [
+                    {"lapIndex": 1, "distance": 1000, "avgHr": 150, "time": 300},
+                    {"lapIndex": 2, "distance": 1000, "avgHr": 152, "time": 301}
+                 ]},
+                {"type": 2, "lapItemList": [{"lapIndex": 3, "distance": 500, "avgHr": 160}]}
+            ]
+        }),
+    )
+    .await;
+    let d = client(&s).activity("42", SportType::Run).await.unwrap();
+    let sum = d.summary.unwrap();
+    assert_eq!(sum.label_id, "42");
+    assert_eq!(sum.distance_m, Some(5000.0));
+    assert_eq!(d.laps.len(), 3);
+    assert_eq!(d.laps[2].index, Some(3));
+    assert_eq!(d.laps[0].time_s, Some(300.0));
 }
