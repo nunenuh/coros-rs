@@ -23,7 +23,7 @@ Every API path found in the COROS Training Hub web app's JavaScript (267 chunks 
 | `/account/setclimbconfig` | used |
 | `/account/update` | used |
 | `/account/verifyCaptcha` | not used |
-| `/activity/createExportTask` | not used |
+| `/activity/createExportTask` | used |
 | `/activity/delete` | used |
 | `/activity/detail/download` | used |
 | `/activity/detail/filter` | used |
