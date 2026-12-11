@@ -33,7 +33,8 @@ pub struct Dashboard {
     pub resting_hr_bpm: Option<f64>,
     /// Lactate-threshold heart rate, bpm.
     pub lthr_bpm: Option<f64>,
-    /// Predicted race times.
+    /// Predicted race times. The real dashboard reply has no such block (checked on a US
+    /// account), so this is empty today; `runScoreList` in the profile is weekly totals, not predictions.
     pub race_predictions: Vec<RacePrediction>,
     /// The whole reply, unchanged.
     pub raw: Value,

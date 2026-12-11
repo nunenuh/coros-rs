@@ -9,8 +9,7 @@ A Rust client for COROS Training Hub (login, activities, FIT download, health an
 
 **Mostly research.** Endpoints, parameters and reply shapes come from reading other people's code and notes. On 2026-12-11 the read methods marked "yes" below were run once against a real US-region account (reads only, nothing written). The workout and calendar writes marked "yes" were run once and cleaned up. Everything else has never run against COROS. Each request is pinned by
 tests against a fake server (no test calls the real COROS), which proves the client does what it
-intends, not that COROS accepts it. Expect wrong paths, parameters and shapes until the probe run
-in the plan has been done with a real account. Nothing is released to crates.io.
+intends, not that COROS accepts it. Anything marked "no" below may have wrong paths, parameters or shapes: about half of the first guesses were wrong when checked.
 
 | Area | Methods | Kind | Confirmed on real account |
 |------|---------|------|---------------------------|
@@ -33,6 +32,12 @@ in the plan has been done with a real account. Nothing is released to crates.io.
 Login sends bcrypt `p1`/`p2` by default (what the production web client sends); `LoginMethod::Md5`
 is opt-in and there is no automatic fallback. Writes need your explicit decision per call; read the
 method docs first.
+
+## Install
+
+```toml
+coros = "0.5"
+```
 
 ## License
 

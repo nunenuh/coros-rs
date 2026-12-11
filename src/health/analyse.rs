@@ -5,6 +5,9 @@ use crate::{Coros, Result};
 use serde_json::Value;
 
 /// Fitness summary. Missing values are `None`; the full reply is in `raw`.
+///
+/// On a real US account only `load_ratio` was present; the reply has no top-level VO2max,
+/// LTHR or stamina, so those are `None` there. Look in `raw`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Analyse {
     /// VO2max estimate, ml/kg/min.

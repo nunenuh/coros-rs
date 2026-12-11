@@ -181,7 +181,7 @@ impl Coros {
     /// All activities matching the query, following pages until a stop rule holds.
     ///
     /// Stops when a page is short or empty, or the reported last page is reached.
-    /// Returns [`Error::PageLimit`] after [`MAX_PAGES`] pages.
+    /// Returns [`Error::PageLimit`] after the page cap (`MAX_PAGES`).
     pub async fn activities(&self, q: &ActivityQuery) -> Result<Vec<ActivitySummary>> {
         q.validate()?;
         let mut all = Vec::new();
