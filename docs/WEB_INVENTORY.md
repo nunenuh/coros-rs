@@ -66,8 +66,8 @@ Every API path found in the COROS Training Hub web app's JavaScript (267 chunks 
 | `/profile/private/query` | not supported: dashboard and analyse widget layout (`analyseProfileList`, `dashboardProfileList`), no zones |
 | `/profile/private/save` | not supported: stores a team competition board layout (`competitionBoardProfile`), a team feature |
 | `/profile/public/query` | not supported: returned no data on a real account (the web app uses it as an activity category list) |
-| `/share/query` | not used |
-| `/share/user/query` | not used |
+| `/share/query` | not applicable: the web app calls these as `/team/competition/fish/share/query`, a fishing-competition page opened with a public id and key, not an athlete's own data |
+| `/share/user/query` | not applicable: the web app calls these as `/team/competition/fish/share/user/query`, a fishing-competition page opened with a public id and key, not an athlete's own data |
 | `/team/apply` | not used (team/coach) |
 | `/team/approve` | not used (team/coach) |
 | `/team/competition/add` | not used (team/coach) |
