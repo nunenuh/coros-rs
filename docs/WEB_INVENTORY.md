@@ -32,8 +32,8 @@ Every API path found in the COROS Training Hub web app's JavaScript (267 chunks 
 | `/activity/detail/team/filter` | not used (team/coach) |
 | `/activity/detail/team/frequency/query` | not used (team/coach) |
 | `/activity/detail/team/query` | not used (team/coach) |
-| `/activity/fit/deleteSportImport` | not used |
-| `/activity/fit/getImportSportList` | not used |
+| `/activity/fit/deleteSportImport` | used |
+| `/activity/fit/getImportSportList` | used |
 | `/activity/fit/import` | used |
 | `/activity/query` | used |
 | `/activity/team/query` | not used (team/coach) |
