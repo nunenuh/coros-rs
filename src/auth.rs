@@ -63,6 +63,38 @@ impl Http {
         password: &str,
         method: LoginMethod,
     ) -> Result<serde_json::Value> {
+        let body = login_body(email, password, method)?;
+        self.post_public("/account/login", &body).await
+    }
+
+    /// Log in and keep the refresh cookies COROS sets when asked to remember the login
+    /// (`rmbm: 1`). Use [`Coros::refresh`](crate::Coros::refresh) with the result.
+    pub(crate) async fn login_remembered(
+        &self,
+        email: &str,
+        password: &str,
+        method: LoginMethod,
+    ) -> Result<Session> {
+        let mut body = login_body(email, password, method)?;
+        body["rmbm"] = serde_json::json!(1);
+        let (data, cookies) = self.post_public_cookies("/account/login", &body).await?;
+        if data.get("accessToken").is_none() && data.get("loginTicket").is_some() {
+            return Err(Error::TwoFactorRequired);
+        }
+        let d: LoginData = serde_json::from_value(data).map_err(|source| Error::Decode {
+            path: "/account/login".into(),
+            source,
+        })?;
+        let mut s = Session::new(d.access_token, d.user_id);
+        if !cookies.is_empty() {
+            s.refresh_cookies = Some(crate::http::cookie_header(&cookies));
+        }
+        Ok(s)
+    }
+}
+
+fn login_body(email: &str, password: &str, method: LoginMethod) -> Result<serde_json::Value> {
+    {
         if email.is_empty() || password.is_empty() {
             return Err(Error::InvalidInput(
                 "email and password are required".into(),
@@ -78,7 +110,7 @@ impl Http {
                 body["p2"] = serde_json::json!(p2);
             }
         }
-        self.post_public("/account/login", &body).await
+        Ok(body)
     }
 }
 

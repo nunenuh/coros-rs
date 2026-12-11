@@ -7,6 +7,9 @@ Status: `research` = from other clients only; `probed` = confirmed on a real acc
 | envelope `{result, message, data}`; 0000/1000 ok, 1019 token, 1030 credentials | research |
 | `POST /account/login` with `p1`/`p2` (bcrypt of the MD5 hex, default) | **probed 2026-12-11: logs in on the US region**. Earlier note: one source read the production bundle (CorosLink `docs/coros-login-protocol.md`, 2026-09-04); shape-checked 2026-12-11 with an invalid account (1030), never logged in |
 | `POST /account/login` with `pwd` (MD5, opt-in) | **probed 2026-12-11: also logs in on the US region**, so both methods are accepted there; keep bcrypt as the default. Earlier note: shape-checked the same way (1030), never logged in |
+| `POST /account/login` with `rmbm: 1` ("remember me") | confirmed (US): the reply sets cookies `acct_uid_1` and `acct_ext_1` (HttpOnly, Secure, with a Max-Age). Without `rmbm` the same cookies come back empty. **Every login ends the previous web session**: a token from an earlier login answers 1019 as soon as a new login happens, and its refresh cookies stop working (5012) |
+| `POST /account/refresh` (no body, no token header; `Cookie: acct_uid_1=...; acct_ext_1=...`) | confirmed (US): `data.accessToken` is a **new** token and the cookies rotate (use the new ones next time); the replaced token stops working. With a token header added it answers 5012; with stale cookies 5012; after logout 1019 |
+| `POST /account/logout` (no body, token and `yfheader` headers) | confirmed (US): `0000`; the token then answers 1019 and refresh answers 1019. A logout with an already invalid token answers 1019 |
 | `GET /account/query` (profile) | probed 2026-12-11, read only, US region |
 | sport codes 100-104,200,201,300,301,402,10000 | research |
 | `GET /activity/query` | probed 2026-12-11, read only, US region |

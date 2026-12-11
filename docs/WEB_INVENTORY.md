@@ -11,11 +11,11 @@ Every API path found in the COROS Training Hub web app's JavaScript (267 chunks 
 | `/account/captcha` | used |
 | `/account/captcha/login` | not used |
 | `/account/login` | used |
-| `/account/logout` | not used |
+| `/account/logout` | used |
 | `/account/qrcode/auth/get` | not used |
 | `/account/qrcode/get` | not used |
 | `/account/query` | used |
-| `/account/refresh` | not used |
+| `/account/refresh` | used |
 | `/account/resetPassword` | not used |
 | `/account/resetPassword/v2` | not used |
 | `/account/sendResetPasswordEmail` | not used |
