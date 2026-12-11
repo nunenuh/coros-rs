@@ -21,6 +21,9 @@ fn step(name: &str, kind: StepKind, end: StepEnd) -> DraftStep {
         kind,
         end,
         hr_target: None,
+        exercise_id: None,
+        sets: None,
+        rest_secs: None,
     }
 }
 
@@ -237,10 +240,10 @@ async fn update_keeps_the_saved_program_and_replaces_name_and_steps() {
 }
 
 #[tokio::test]
-async fn only_running_drafts_are_accepted() {
+async fn only_supported_sports_are_accepted() {
     let s = MockServer::start().await;
     let d = WorkoutDraft {
-        sport: SportType::RoadBike,
+        sport: SportType::PoolSwim,
         ..draft()
     };
     let c = client(&s);
@@ -437,5 +440,141 @@ mod copy_estimate {
             .await;
         let e = client(&s).copy_workout("w1", "x").await.unwrap_err();
         assert!(matches!(e, Error::Api { .. }), "{e:?}");
+    }
+}
+
+mod sports {
+    use super::*;
+
+    fn lift(id: &str) -> DraftStep {
+        DraftStep {
+            exercise_id: Some(id.into()),
+            sets: Some(3),
+            rest_secs: Some(45),
+            ..step("lift", StepKind::Interval, StepEnd::Reps(10))
+        }
+    }
+
+    fn strength(steps: Vec<DraftStep>) -> WorkoutDraft {
+        WorkoutDraft {
+            name: "Legs".into(),
+            sport: SportType::Strength,
+            steps,
+        }
+    }
+
+    async fn first_body(s: &MockServer) -> Value {
+        let r = s.received_requests().await.unwrap();
+        let r = r
+            .iter()
+            .find(|r| r.url.path() == "/training/program/calculate")
+            .unwrap();
+        serde_json::from_slice(&r.body).unwrap()
+    }
+
+    #[tokio::test]
+    async fn bike_drafts_use_sport_2_and_the_bike_catalogue() {
+        let s = MockServer::start().await;
+        mount_ok(&s).await;
+        let d = WorkoutDraft {
+            sport: SportType::IndoorBike,
+            ..draft()
+        };
+        client(&s).create_workout(&d).await.unwrap();
+        let b = first_body(&s).await;
+        assert_eq!(b["sportType"], 2);
+        let ex = b["exercises"].as_array().unwrap();
+        assert!(ex.iter().all(|e| e["sportType"] == 2));
+        assert_eq!(ex[1]["overview"], "sid_bike_dist_speed");
+        assert_eq!(ex[1]["targetValue"], 300_000);
+        assert_eq!(ex[1]["intensityType"], 2);
+    }
+
+    #[tokio::test]
+    async fn strength_lift_is_copied_from_the_catalogue_with_sets_reps_rest() {
+        let s = MockServer::start().await;
+        mount_ok(&s).await;
+        Mock::given(method("GET"))
+            .and(path("/training/exercise/query"))
+            .respond_with(reply(json!([
+                {"id": "5", "sportType": 4, "exerciseType": 2, "name": "T1001",
+                 "overview": "sid_strength_squat", "createTimestamp": 1, "userId": "u",
+                 "restType": 1, "restValue": 30, "targetType": 3, "targetValue": 12, "sets": 1},
+                {"id": "6", "sportType": 1, "exerciseType": 2}
+            ])))
+            .mount(&s)
+            .await;
+        let d = strength(vec![
+            step("w", StepKind::Warmup, StepEnd::Time(300)),
+            lift("5"),
+        ]);
+        client(&s).create_workout(&d).await.unwrap();
+        let b = first_body(&s).await;
+        assert_eq!(b["sportType"], 4);
+        let ex = b["exercises"].as_array().unwrap();
+        assert_eq!(ex[0]["overview"], "sid_strength_warm_up");
+        let l = &ex[1];
+        assert_eq!(l["originId"], "5");
+        assert_eq!(l["overview"], "sid_strength_squat");
+        assert_eq!(
+            (l["targetType"].clone(), l["targetValue"].clone()),
+            (json!(3), json!(10))
+        );
+        assert_eq!(
+            (l["sets"].clone(), l["restValue"].clone()),
+            (json!(3), json!(45))
+        );
+        assert!(l.get("id").is_none() && l.get("userId").is_none());
+        assert_eq!(l["sortNo"], 33_554_432);
+    }
+
+    #[tokio::test]
+    async fn bad_strength_drafts_are_refused() {
+        let s = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/training/exercise/query"))
+            .respond_with(reply(json!([])))
+            .mount(&s)
+            .await;
+        let c = client(&s);
+        let no_id = DraftStep {
+            exercise_id: None,
+            ..lift("5")
+        };
+        let cases = [
+            strength(vec![no_id]),
+            strength(vec![step("x", StepKind::Interval, StepEnd::Time(60))]),
+            strength(vec![step("x", StepKind::Warmup, StepEnd::Reps(5))]),
+            WorkoutDraft {
+                steps: vec![step("x", StepKind::Interval, StepEnd::Reps(5))],
+                ..draft()
+            },
+            strength(vec![DraftStep {
+                sets: Some(100),
+                ..lift("5")
+            }]),
+            strength(vec![DraftStep {
+                rest_secs: Some(3601),
+                ..lift("5")
+            }]),
+            strength(vec![DraftStep {
+                end: StepEnd::Reps(0),
+                ..lift("5")
+            }]),
+            WorkoutDraft {
+                sport: SportType::PoolSwim,
+                ..draft()
+            },
+        ];
+        for bad in &cases {
+            let e = c.create_workout(bad).await.unwrap_err();
+            assert!(matches!(e, Error::InvalidInput(_)), "{bad:?}");
+        }
+        assert!(s.received_requests().await.unwrap().is_empty());
+        let e = c
+            .create_workout(&strength(vec![lift("9")]))
+            .await
+            .unwrap_err();
+        assert!(matches!(e, Error::InvalidInput(_)), "unknown exercise id");
     }
 }

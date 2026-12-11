@@ -8,6 +8,9 @@ fn step(name: &str, kind: StepKind, end: StepEnd, hr: Option<(u16, u16)>) -> Dra
         kind,
         end,
         hr_target: hr,
+        exercise_id: None,
+        sets: None,
+        rest_secs: None,
     }
 }
 
