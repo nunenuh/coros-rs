@@ -87,7 +87,7 @@ async fn without_total_page_an_empty_page_ends_it() {
 async fn empty_account_is_one_call() {
     let s = MockServer::start().await;
     mount_pages(&s, 0, 100, true).await;
-    assert!(client(&s).activities(&q(100)).await.unwrap().is_empty());
+    assert_eq!(client(&s).activities(&q(100)).await.unwrap().len(), 0);
     assert_eq!(requests(&s).await, 1);
 }
 

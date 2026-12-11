@@ -159,7 +159,7 @@ async fn bad_updates_make_no_request() {
         let e = c.update_profile(u).await.unwrap_err();
         assert!(matches!(e, Error::InvalidInput(_)), "case {i}: {e:?}");
     }
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]
@@ -221,7 +221,7 @@ async fn empty_climb_config_makes_no_request() {
         client(&s).set_climb_config(&[]).await.unwrap_err(),
         Error::InvalidInput(_)
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[test]

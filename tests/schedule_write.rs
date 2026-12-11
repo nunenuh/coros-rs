@@ -95,7 +95,7 @@ async fn add_with_odd_workout_id_makes_no_request() {
             .unwrap_err(),
         Error::InvalidInput(_)
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]
@@ -127,7 +127,7 @@ async fn remove_needs_the_entry_ids() {
         c.unschedule(&item(Some("5"), None)).await.unwrap_err(),
         Error::InvalidInput(_)
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]

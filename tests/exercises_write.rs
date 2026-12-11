@@ -175,7 +175,7 @@ async fn bad_input_makes_no_request() {
         c.update_exercise("own1", &ExerciseEdit::new()).await,
         Err(Error::InvalidInput(_))
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]

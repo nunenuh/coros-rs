@@ -52,7 +52,7 @@ async fn a_missing_list_is_empty() {
         .respond_with(ok(json!({})))
         .mount(&s)
         .await;
-    assert!(client(&s).import_jobs(10).await.unwrap().is_empty());
+    assert_eq!(client(&s).import_jobs(10).await.unwrap().len(), 0);
 }
 
 #[tokio::test]
@@ -84,7 +84,7 @@ async fn bad_input_makes_no_request() {
             "{id}"
         );
     }
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]

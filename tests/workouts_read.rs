@@ -57,7 +57,7 @@ async fn list_empty_is_one_request() {
         .respond_with(reply(json!({"dataList": []})))
         .mount(&s)
         .await;
-    assert!(client(&s).workouts().await.unwrap().is_empty());
+    assert_eq!(client(&s).workouts().await.unwrap().len(), 0);
     assert_eq!(s.received_requests().await.unwrap().len(), 1);
 }
 
@@ -115,7 +115,7 @@ async fn detail_without_exercises_has_no_steps() {
         .respond_with(reply(json!({"id": 1})))
         .mount(&s)
         .await;
-    assert!(client(&s).workout("1").await.unwrap().steps.is_empty());
+    assert_eq!(client(&s).workout("1").await.unwrap().steps.len(), 0);
 }
 
 #[tokio::test]
@@ -125,7 +125,7 @@ async fn empty_id_makes_no_request() {
         client(&s).workout("").await.unwrap_err(),
         Error::InvalidInput(_)
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]

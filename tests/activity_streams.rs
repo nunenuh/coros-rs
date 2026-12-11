@@ -135,7 +135,7 @@ async fn bad_input_makes_no_request() {
         c.activity_window("42", SportType::Run, 10, 10).await,
         Err(Error::InvalidInput(_))
     ));
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]

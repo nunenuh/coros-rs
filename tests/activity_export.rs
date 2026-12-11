@@ -90,5 +90,5 @@ async fn a_bad_email_makes_no_request() {
             "{email}"
         );
     }
-    assert!(s.received_requests().await.unwrap().is_empty());
+    assert_eq!(s.received_requests().await.unwrap().len(), 0);
 }
