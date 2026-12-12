@@ -2,8 +2,9 @@
 //!
 //! Needs `COROS_EMAIL`, `COROS_PASSWORD` and optionally `COROS_REGION` (us/eu/cn) in the
 //! environment or a gitignored `.env`. Prints only status, counts and key names: never values.
+//! In `.env`, single-quote the password: an unquoted `$` is read as a variable.
 
-use coros::{Coros, Region};
+use coros::{Coros, Error, Region};
 use serde_json::Value;
 
 #[tokio::main]
@@ -31,6 +32,9 @@ async fn main() {
         }
         Err(e) => {
             println!("login: FAILED ({e})");
+            if matches!(e, Error::BadCredentials) {
+                eprintln!("If the password has a `$`, put it in single quotes in .env.");
+            }
             std::process::exit(1);
         }
     };
@@ -92,6 +96,16 @@ fn read_env(get: impl Fn(&str) -> Option<String>) -> Result<(String, String, Str
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn single_quotes_keep_a_dollar_sign_in_the_env_file() {
+        let text = "COROS_PASSWORD='ab$cdEF12'\n";
+        let (_, value) = dotenvy::from_read_iter(text.as_bytes())
+            .next()
+            .unwrap()
+            .unwrap();
+        assert_eq!(value, "ab$cdEF12");
+    }
 
     #[test]
     fn describe_shows_key_names_and_types_but_never_values() {
