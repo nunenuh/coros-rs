@@ -18,5 +18,5 @@ for 1.0.0, all passed.
 | `export_check` | asks COROS to e-mail an export link | sends an e-mail; not re-run for 1.0.0 |
 
 Not confirmed: message fields (the account had no notifications), two-factor login, EU and CN
-regions, the phone-app API beyond sleep, strength load and bike power targets. The README table
+regions, the phone-app API beyond sleep, strength load and bike power targets. The [API coverage table](api.md)
 has the per-method result.

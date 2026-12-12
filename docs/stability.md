@@ -3,7 +3,7 @@
 ## What semver covers (1.x)
 
 The public Rust API of the default features: `Coros`, `CorosBuilder`, `Session`, `Region`, `Error`,
-`SportType` and every method and type in the README table. A 1.x release adds, and does not break.
+`SportType` and every method and type in the [API coverage table](api.md). A 1.x release adds, and does not break.
 Output types and enums that can grow are `#[non_exhaustive]`; types you build yourself (drafts,
 queries, edits) are plain structs, so adding a field to one of them waits for 2.0. `cargo
 semver-checks` runs in CI against the latest crates.io release.
@@ -14,7 +14,7 @@ semver-checks` runs in CI against the latest crates.io release.
   notice. A method then returns an `Error` (or empty fields) and a 1.x release adapts. That is a
   fix, not a semver break.
 - **The `experimental` feature** (two-factor login) and `#[doc(hidden)]` items (`Http`, `get_json`).
-- **Methods marked unconfirmed** in the README. They may change when first run on real data.
+- **Methods marked unconfirmed** in [api.md](api.md). They may change when first run on real data.
 - **Not in 1.0:** two-factor and other logins, EU and CN regions, the phone-app API (open issues).
 
 ## Minimum Rust version
