@@ -4,7 +4,7 @@
 //! Install with `cargo add coros`. COROS has no public API: this talks to the endpoints the
 //! Training Hub web app uses, and COROS can change them at any time. The Rust API is stable under
 //! semver from 1.0; what ran on a real account and what did not is in the
-//! [README status table](https://github.com/nunenuh/coros-rs#status).
+//! [API coverage table](https://github.com/nunenuh/coros-rs/blob/main/docs/api.md).
 //!
 //! ```no_run
 //! # async fn run() -> coros::Result<()> {

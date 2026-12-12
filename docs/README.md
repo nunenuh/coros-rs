@@ -3,6 +3,7 @@
 | | |
 |---|---|
 | [Guide](guide.md) | login and sessions, regions, reads and writes, errors, testing |
+| [API coverage](api.md) | every method, read or write, and whether it ran on a real account |
 | [Stability](stability.md) | what semver covers, what it does not, the Rust version rule |
 | [FAQ](faq.md) | short answers |
 | [Architecture](architecture.md) | where the code lives and how a request travels |

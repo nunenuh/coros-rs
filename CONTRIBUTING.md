@@ -11,7 +11,7 @@ Thanks for helping. A few rules keep the crate trustworthy.
   `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
   `cargo clippy --all-targets --all-features -- -D warnings`,
   `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps`, `cargo test` and `cargo test --all-features`.
-- **Say what you confirmed.** The README table says, for each method, whether it ran on a real account.
+- **Say what you confirmed.** [docs/api.md](docs/api.md) says, for each method, whether it ran on a real account.
   If you add a method, add its row and say what was and was not confirmed.
 - **Semver.** The public API is stable from 1.0. Output types are `#[non_exhaustive]`; a breaking
   change waits for 2.0.

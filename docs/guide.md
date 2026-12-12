@@ -34,7 +34,7 @@ and `Region::Custom(url)` exist; EU and CN have never run against a real account
 ### Reads and writes
 
 Reads (`profile`, `activities`, `dashboard`, `sleep`, `workouts`, `plans`, ...) change nothing.
-A write changes the real account. The README table marks which writes ran on a real account. Before
+A write changes the real account. The [API coverage table](api.md) marks which writes ran on a real account. Before
 you run a write on your own account, read the method's documentation, and follow the rule this crate
 follows in its own checks: **a write touches only an object you just created, and you delete it
 again** (a throwaway workout, plan or exercise).
