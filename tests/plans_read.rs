@@ -1,7 +1,7 @@
 //! Tests for plans read.
 use coros::{Coros, Error, Region, Session};
 use serde_json::{json, Value};
-use wiremock::matchers::{method, path, query_param};
+use wiremock::matchers::{body_partial_json, method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 fn client(s: &MockServer) -> Coros {
@@ -28,6 +28,25 @@ async fn list_returns_plans() {
     assert_eq!(p.len(), 2);
     assert_eq!(p[0].id, "1");
     assert_eq!(p[1].name.as_deref(), Some("10k"));
+}
+
+#[tokio::test]
+async fn list_pages_plans_by_offset() {
+    let s = MockServer::start().await;
+    let page = |lo: u64, hi: u64| -> Vec<Value> { (lo..hi).map(|i| json!({"id": i})).collect() };
+    for (start, items) in [(0, page(0, 100)), (100, page(100, 130))] {
+        Mock::given(method("POST"))
+            .and(path("/training/plan/query"))
+            .and(body_partial_json(
+                json!({"startNo": start, "limitSize": 100}),
+            ))
+            .respond_with(reply(json!(items)))
+            .mount(&s)
+            .await;
+    }
+    let p = client(&s).plans().await.unwrap();
+    assert_eq!(p.len(), 130);
+    assert_eq!(p[129].id, "129");
 }
 
 #[tokio::test]
