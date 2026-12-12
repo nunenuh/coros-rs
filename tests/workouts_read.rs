@@ -1,8 +1,8 @@
 //! Tests for workouts read.
 use coros::{Coros, Error, Region, Session, SportType, Step};
 use serde_json::{json, Value};
-use wiremock::matchers::{body_partial_json, method, path, query_param};
-use wiremock::{Mock, MockServer, ResponseTemplate};
+use wiremock::matchers::{method, path, query_param};
+use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 
 fn client(s: &MockServer) -> Coros {
     Coros::builder()
@@ -20,23 +20,58 @@ fn prog(i: u64) -> Value {
     json!({"id": i.to_string(), "name": format!("w{i}"), "sportType": 100})
 }
 
+/// The list as COROS answers it: `startNo` is an item offset, `limitSize` a page size,
+/// `pageNumber` and `size` are ignored, and past the end there is no `data` at all.
+struct LikeCoros(u64);
+
+impl Respond for LikeCoros {
+    fn respond(&self, r: &Request) -> ResponseTemplate {
+        let body: Value = serde_json::from_slice(&r.body).unwrap();
+        let start = body["startNo"].as_u64().unwrap_or(0);
+        let size = body["limitSize"].as_u64().unwrap_or(self.0);
+        let page: Vec<Value> = (start..self.0).take(size as usize).map(prog).collect();
+        if page.is_empty() {
+            ResponseTemplate::new(200).set_body_json(json!({"result":"0000"}))
+        } else {
+            reply(json!(page))
+        }
+    }
+}
+
+fn ids(all: &[coros::WorkoutSummary]) -> Vec<String> {
+    all.iter().map(|w| w.id.clone()).collect()
+}
+
+fn numbers(n: u64) -> Vec<String> {
+    (0..n).map(|i| i.to_string()).collect()
+}
+
 #[tokio::test]
-async fn list_follows_pages_in_order() {
-    let s = MockServer::start().await;
-    for (page, lo, hi) in [(1u64, 0u64, 100u64), (2, 100, 150)] {
-        let items: Vec<Value> = (lo..hi).map(prog).collect();
+async fn list_returns_each_workout_once_at_any_count() {
+    for (count, requests) in [(1, 1), (99, 1), (100, 2), (101, 2), (250, 3)] {
+        let s = MockServer::start().await;
         Mock::given(method("POST"))
             .and(path("/training/program/query"))
-            .and(body_partial_json(json!({"pageNumber": page})))
-            .respond_with(reply(json!({"dataList": items})))
+            .respond_with(LikeCoros(count))
             .mount(&s)
             .await;
+        let all = client(&s).workouts().await.unwrap();
+        assert_eq!(ids(&all), numbers(count), "{count} workouts");
+        assert_eq!(all[0].sport, SportType::Run);
+        assert_eq!(s.received_requests().await.unwrap().len(), requests);
     }
+}
+
+#[tokio::test]
+async fn list_stops_when_the_server_repeats_itself() {
+    let s = MockServer::start().await;
+    let items: Vec<Value> = (0..150).map(prog).collect();
+    Mock::given(method("POST"))
+        .respond_with(reply(json!(items)))
+        .mount(&s)
+        .await;
     let all = client(&s).workouts().await.unwrap();
-    assert_eq!(all.len(), 150);
-    assert_eq!(all[0].id, "0");
-    assert_eq!(all[149].name.as_deref(), Some("w149"));
-    assert_eq!(all[0].sport, SportType::Run);
+    assert_eq!(ids(&all), numbers(150));
     assert_eq!(s.received_requests().await.unwrap().len(), 2);
 }
 

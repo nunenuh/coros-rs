@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Fixed: `workouts()` and `plans()` never finished on an account with 100 or more of them. COROS ignores the `pageNumber` and `size` the crate sent; it now pages with `startNo` and `limitSize`, and returns each entry once (#150).
+
 ## v1.0.3
 **API errors name the failed call.** No change to the public API.
 - An `Error::Api` reported by COROS now ends its `message` with the endpoint path, for example `Service exceptions (/activity/detail/query)`, so a log line says which call failed. Match on `code`, not on the message text (#145).

@@ -17,6 +17,7 @@ pub use workout_write::{DraftStep, StepEnd, StepKind, WorkoutDraft, WorkoutEstim
 
 use crate::{Coros, Error, Result, SportType};
 use serde_json::Value;
+use std::collections::HashSet;
 
 /// The array in a reply that is either a bare array or an object holding it under one of `keys`.
 pub(crate) fn list_of<'a>(data: &'a Value, keys: &[&str]) -> &'a [Value] {
@@ -49,17 +50,30 @@ pub(crate) fn sport_of(v: &Value) -> SportType {
 const PAGE_SIZE: usize = 100;
 
 impl Coros {
-    /// Every item from a paged `POST` list, 100 per page, stopping on a short or empty page.
+    /// Every item from a paged `POST` list, 100 per request.
+    ///
+    /// `startNo` is the offset of the first item and `limitSize` the page size (checked on a
+    /// real account; COROS ignores `pageNumber` and `size` here). Stops on a short page, or
+    /// on a page that brings no new id, so a server that ignores the offset cannot loop it.
     pub(crate) async fn post_pages(&self, path: &str, keys: &[&str]) -> Result<Vec<Value>> {
         let mut all = Vec::new();
-        for page in 1..=crate::MAX_PAGES {
-            let body = serde_json::json!({"pageNumber": page, "size": PAGE_SIZE});
+        let mut seen = HashSet::new();
+        let mut offset = 0;
+        for _ in 0..crate::MAX_PAGES {
+            let body = serde_json::json!({"startNo": offset, "limitSize": PAGE_SIZE});
             let data: Value = self.post_json(path, &body).await?;
             let items = list_of(&data, keys);
-            all.extend(items.iter().cloned());
-            if items.len() < PAGE_SIZE {
+            let before = all.len();
+            all.extend(
+                items
+                    .iter()
+                    .filter(|it| text(it.get("id")).is_none_or(|id| seen.insert(id)))
+                    .cloned(),
+            );
+            if items.len() < PAGE_SIZE || all.len() == before {
                 return Ok(all);
             }
+            offset += items.len();
         }
         Err(Error::PageLimit)
     }
