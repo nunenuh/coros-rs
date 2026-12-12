@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## v1.0.3
+**API errors name the failed call.** No change to the public API.
 - An `Error::Api` reported by COROS now ends its `message` with the endpoint path, for example `Service exceptions (/activity/detail/query)`, so a log line says which call failed. Match on `code`, not on the message text (#145).
 - README rewritten as a front door: pitch, install, a quick start, what you can do, then what to know before relying on it. The full method table moved, unchanged, to `docs/api.md`. No change to the code or the API.
 - README and the `probe` example say to single-quote a `.env` password that contains `$`; the probe repeats the hint on bad credentials (#146).
