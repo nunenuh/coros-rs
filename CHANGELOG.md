@@ -2,6 +2,7 @@
 
 ## Unreleased
 - README rewritten as a front door: pitch, install, a quick start, what you can do, then what to know before relying on it. The full method table moved, unchanged, to `docs/api.md`. No change to the code or the API.
+- README and the `probe` example say to single-quote a `.env` password that contains `$`; the probe repeats the hint on bad credentials (#146).
 
 ## v1.0.2
 **No change to the code or the public API.** First release built and published by the release workflow: the crate is published through crates.io trusted publishing (no stored token), the build is attested, an SBOM and the `.crate` are attached to the GitHub release, and the tag is signed. Verify it with `gh attestation verify` and `git verify-tag` as written in `docs/releasing.md`.

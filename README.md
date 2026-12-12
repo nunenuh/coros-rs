@@ -114,7 +114,15 @@ println!("{} workouts, {} items this week", workouts.len(), planned.len());
 ## Try it on your own account (read-only)
 
 Put `COROS_EMAIL`, `COROS_PASSWORD` and optionally `COROS_REGION` (`us`, `eu`, `cn`) in a `.env`
-file (gitignored), then:
+file (gitignored). Put the password in single quotes: unquoted, a `$` in it is read as a variable and
+login fails with `bad credentials (1030)`.
+
+```sh
+COROS_EMAIL=me@example.com
+COROS_PASSWORD='your-password'
+```
+
+Then run:
 
 ```sh
 cargo run --example probe
