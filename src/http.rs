@@ -222,17 +222,13 @@ impl Http {
         match v.get("code").and_then(Value::as_i64) {
             Some(200) => Ok(v.get("data").cloned().unwrap_or(Value::Null)),
             Some(401) => Err(Error::TokenInvalid),
-            _ => Err(Error::Api {
-                code: v
-                    .get("code")
+            _ => Err(api_error(
+                v.get("code")
                     .map(std::string::ToString::to_string)
                     .unwrap_or_default(),
-                message: v
-                    .get("msg")
-                    .and_then(Value::as_str)
-                    .unwrap_or("sts failed")
-                    .to_string(),
-            }),
+                v.get("msg").and_then(Value::as_str).unwrap_or("sts failed"),
+                "/api/proxy/oss/sts",
+            )),
         }
     }
 
@@ -452,15 +448,23 @@ async fn decode<T: DeserializeOwned>(path: &str, resp: reqwest::Response) -> Res
         }
         "1019" => Err(Error::TokenInvalid),
         "1030" => Err(Error::BadCredentials),
-        _ => Err(Error::Api {
-            code,
-            message: v
-                .get("message")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_string(),
-        }),
+        _ => {
+            let message = v.get("message").and_then(Value::as_str);
+            Err(api_error(code, message.unwrap_or_default(), path))
+        }
     }
+}
+
+/// An [`Error::Api`] whose message ends with the endpoint path, so a log line says which call failed.
+/// `path` is the endpoint only: query values are passed separately and never reach it.
+fn api_error(code: String, message: &str, path: &str) -> Error {
+    let at = format!("(/{})", path.trim_start_matches('/'));
+    let message = if message.is_empty() {
+        at
+    } else {
+        format!("{message} {at}")
+    };
+    Error::Api { code, message }
 }
 
 fn floor_boundary(s: &str, max: usize) -> usize {

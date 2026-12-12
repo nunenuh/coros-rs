@@ -62,7 +62,7 @@ async fn unknown_code_keeps_code_and_message() {
     match e {
         Error::Api { code, message } => {
             assert_eq!(code, "5001");
-            assert_eq!(message, "busy");
+            assert_eq!(message, "busy (/t)");
         }
         o => panic!("{o:?}"),
     }
@@ -124,4 +124,41 @@ async fn token_is_sent_as_header() {
         .await
         .unwrap();
     assert_eq!(r.x, 1);
+}
+
+#[tokio::test]
+async fn the_same_code_from_two_calls_can_be_told_apart() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .respond_with(ok(
+            json!({"result":"11002","message":"The data was not found"}),
+        ))
+        .mount(&server)
+        .await;
+    let http = Http::new(server.uri().parse().unwrap());
+    let query = [("id", "424242".to_string())];
+    let plan = http
+        .get_json::<X>("training/plan/detail", &query, None)
+        .await
+        .unwrap_err()
+        .to_string();
+    let workout = http
+        .get_json::<X>("/training/program/detail", &query, None)
+        .await
+        .unwrap_err()
+        .to_string();
+    assert_eq!(
+        plan,
+        "coros error 11002: The data was not found (/training/plan/detail)"
+    );
+    assert_eq!(
+        workout,
+        "coros error 11002: The data was not found (/training/program/detail)"
+    );
+}
+
+#[tokio::test]
+async fn an_error_without_a_message_still_names_the_path() {
+    let e = read(ok(json!({"result":"5001"}))).await.unwrap_err();
+    assert_eq!(e.to_string(), "coros error 5001: (/t)");
 }

@@ -194,7 +194,7 @@ async fn server_error_is_reported() {
         .upload_fit("a.fit", fit_bytes())
         .await
         .unwrap_err();
-    assert!(matches!(e, Error::Api { ref message, .. } if message == "duplicate"));
+    assert!(matches!(e, Error::Api { ref message, .. } if message.starts_with("duplicate (/")));
 }
 
 #[tokio::test]
