@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.2
+**No change to the code or the public API.** First release built and published by the release workflow: the crate is published through crates.io trusted publishing (no stored token), the build is attested, an SBOM and the `.crate` are attached to the GitHub release, and the tag is signed. Verify it with `gh attestation verify` and `git verify-tag` as written in `docs/releasing.md`.
+
 ## v1.0.1
 **No change to the public API** (`cargo semver-checks` passes against 1.0.0). This release is about trust: lints, checks, docs and release process.
 
