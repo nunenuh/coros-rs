@@ -73,7 +73,7 @@ async fn server_error_is_reported() {
         .delete_activity("1", SportType::Run)
         .await
         .unwrap_err();
-    assert!(matches!(e, Error::Api { ref message, .. } if message == "not yours"));
+    assert!(matches!(e, Error::Api { ref message, .. } if message.starts_with("not yours (/")));
 }
 
 #[tokio::test]

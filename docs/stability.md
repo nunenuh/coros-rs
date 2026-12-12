@@ -10,6 +10,7 @@ semver-checks` runs in CI against the latest crates.io release.
 
 ## What it does not cover
 
+- **Error message text.** Match on `Error::Api`'s `code`. The `message` is for people and may change.
 - **COROS.** The web API is undocumented. COROS can change a path, a field or a unit without
   notice. A method then returns an `Error` (or empty fields) and a 1.x release adapts. That is a
   fix, not a semver break.

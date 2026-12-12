@@ -172,7 +172,7 @@ async fn a_wrong_code_surfaces_the_servers_answer() {
         .await;
     let e = pending(&s).await.verify("111111").await.unwrap_err();
     assert!(
-        matches!(e, Error::Api { ref message, .. } if message == "code wrong"),
+        matches!(e, Error::Api { ref message, .. } if message.starts_with("code wrong (/")),
         "{e:?}"
     );
 }

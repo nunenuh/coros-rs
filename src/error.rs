@@ -23,7 +23,8 @@ pub enum Error {
     Api {
         /// The `result` code, unchanged.
         code: String,
-        /// The `message`, unchanged.
+        /// COROS's `message`, followed by the endpoint path in parentheses when COROS reported the
+        /// failure. The text is for people: match on `code`, not on this.
         message: String,
     },
     /// Result 1019: the token is invalid. Also returned when the region is wrong.
